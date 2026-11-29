@@ -6,6 +6,8 @@ import socket
 import sys
 from pathlib import Path
 
+from urllib.parse import urlparse
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
@@ -22,14 +24,21 @@ def check_tcp(host: str, port: int, timeout: float = 1.5) -> bool:
         return False
 
 
+def _host_port_from_url(url: str, default_host: str, default_port: int) -> tuple[str, int]:
+    parsed = urlparse(url)
+    return (parsed.hostname or default_host, parsed.port or default_port)
+
+
 def run_healthcheck() -> dict[str, bool]:
     """Probe core, neo4j, langfuse, and ollama endpoints."""
-    neo4j_host = config.NEO4J_URI.replace("bolt://", "").split(":")[0]
+    neo4j_host, neo4j_port = _host_port_from_url(config.NEO4J_URI, "localhost", 7687)
+    lf_host, lf_port = _host_port_from_url(config.LANGFUSE_HOST, "localhost", config.LANGFUSE_PORT)
+    ol_host, ol_port = _host_port_from_url(config.MODEL_API_URL, "localhost", 11434)
     return {
-        "postgres (5432)": check_tcp(config.POSTGRES_HOST, config.POSTGRES_PORT),
-        "neo4j (7687)": check_tcp(neo4j_host, 7687),
-        "langfuse (3000)": check_tcp("localhost", config.LANGFUSE_PORT),
-        "ollama (11434)": check_tcp("localhost", 11434),
+        f"postgres ({config.POSTGRES_HOST}:{config.POSTGRES_PORT})": check_tcp(config.POSTGRES_HOST, config.POSTGRES_PORT),
+        f"neo4j ({neo4j_host}:{neo4j_port})": check_tcp(neo4j_host, neo4j_port),
+        f"langfuse ({lf_host}:{lf_port})": check_tcp(lf_host, lf_port),
+        f"ollama ({ol_host}:{ol_port})": check_tcp(ol_host, ol_port),
     }
 
 
