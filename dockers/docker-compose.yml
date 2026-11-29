@@ -1,0 +1,141 @@
+services:
+  # ============================================================
+  # Core: PostgreSQL + pgvector + Apache AGE (Ch.01~09, Ch.12, Ch.13, Ch.17)
+  # ============================================================
+  db_postgres:
+    image: apache/age:${AGE_IMAGE_TAG:-latest}
+    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_db_postgres
+    profiles:
+      - core
+      - obs
+      - all
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    command: ["postgres", "-c", "shared_preload_libraries=age"]
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-admin}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-admin123}
+      - POSTGRES_DB=${POSTGRES_DB:-db_vector_graphrag}
+      - LANGFUSE_DB_NAME=${LANGFUSE_DB_NAME:-db_langfuse}
+      - TZ=Asia/Seoul
+    volumes:
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-db_vector_graphrag}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # Track A: Neo4j 5 + APOC (Ch.11, Ch.13)
+  # ============================================================
+  db_neo4j:
+    image: neo4j:5
+    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_db_neo4j
+    profiles:
+      - neo4j
+      - all
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-admin123}
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ============================================================
+  # Observability: LangFuse (Ch.17)
+  # ============================================================
+  langfuse:
+    image: ghcr.io/langfuse/langfuse:${LANGFUSE_IMAGE_TAG:-2}
+    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_langfuse
+    profiles:
+      - obs
+      - all
+    ports:
+      - "${LANGFUSE_PORT:-3000}:3000"
+    environment:
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@db_postgres:5432/${LANGFUSE_DB_NAME:-db_langfuse}
+      - NEXTAUTH_SECRET=${LANGFUSE_NEXTAUTH_SECRET:-7f884a1e94b29bb88a2e1d7cf9d2c2d431c172428dfabf192b0058b8772a8187}
+      - SALT=${LANGFUSE_SALT:-8b4c27806e57ab2702758155bb3f9ff3a216c02698971f11467be5cd8198f7df}
+      - NEXTAUTH_URL=${LANGFUSE_NEXTAUTH_URL:-http://localhost:3000}
+      - TELEMETRY_ENABLED=${LANGFUSE_TELEMETRY_ENABLED:-false}
+      - LANGFUSE_INIT_ORG_ID=${LANGFUSE_INIT_ORG_ID:-graphrag-org}
+      - LANGFUSE_INIT_ORG_NAME=${LANGFUSE_INIT_ORG_NAME:-VectorGraphRAG Organization}
+      - LANGFUSE_INIT_PROJECT_ID=${LANGFUSE_INIT_PROJECT_ID:-graphrag-project}
+      - LANGFUSE_INIT_PROJECT_NAME=${LANGFUSE_INIT_PROJECT_NAME:-Learn Vector-GraphRAGs}
+      - LANGFUSE_INIT_PROJECT_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-pk-lf-graphrag-agent-public}
+      - LANGFUSE_INIT_PROJECT_SECRET_KEY=${LANGFUSE_SECRET_KEY:-sk-lf-graphrag-agent-secret}
+      - LANGFUSE_INIT_USER_EMAIL=${LANGFUSE_INIT_USER_EMAIL:-admin@example.com}
+      - LANGFUSE_INIT_USER_NAME=${LANGFUSE_INIT_USER_NAME:-Admin}
+      - LANGFUSE_INIT_USER_PASSWORD=${LANGFUSE_INIT_USER_PASSWORD:-admin123456}
+    depends_on:
+      db_postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/public/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ============================================================
+  # Optional Local LLM & Embedding: Ollama
+  # ============================================================
+  ollama:
+    build:
+      context: .
+      dockerfile: Dockerfile.ollama
+    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_ai_ollama
+    profiles:
+      - ollama
+      - all
+    ports:
+      - "11434:11434"
+    environment:
+      - LLM_MODEL=${LLM_MODEL:-sam860/exaone-4.0:1.2b-thinking-Q8_0}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-bge-m3:567m}
+      - OLLAMA_NUM_PARALLEL=${AI_OLLAMA_CPU:-4}
+      - OLLAMA_MAX_LOADED_MODELS=1
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:11434/api/tags >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # ============================================================
+  # Application Container: Python + LangGraph + FastAPI (Ch.18)
+  # ============================================================
+  app:
+    build:
+      context: ..
+      dockerfile: dockers/Dockerfile.app
+    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_app
+    profiles:
+      - app
+      - all
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.docker
+    volumes:
+      - ..:/app
+    depends_on:
+      db_postgres:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+volumes:
+  pg_data:
+  neo4j_data:
+  ollama_data:

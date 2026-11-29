@@ -1,0 +1,106 @@
+"""Ch.09 - 03: VectorRAG v2 (Metadata Filter + LangGraph CRAG Self-Correction)."""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+from pathlib import Path
+from typing import Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+def _load_v1():
+    spec = importlib.util.spec_from_file_location(
+        "v1",
+        Path(__file__).resolve().parent / "02_vectorrag_v1_baseline.py",
+    )
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class CRAGState(TypedDict):
+    question: str
+    episode_filter: int | None
+    docs: list[dict]
+    grade: str
+    retries: int
+    answer: str
+
+
+def extract_metadata_filter(state: CRAGState) -> CRAGState:
+    """Extract episode_num filter if mentioned in query."""
+    m = re.search(r"(\d+)\s*화", state["question"])
+    ep_num = int(m.group(1)) if m else None
+    return {**state, "episode_filter": ep_num}
+
+
+def retrieve_with_filter(state: CRAGState, retriever) -> CRAGState:
+    """Retrieve chunks, applying metadata filter when present."""
+    res = retriever.query(state["question"], top_k=5)
+    docs = res["contexts"]
+    if state["episode_filter"] is not None:
+        filtered = [d for d in docs if d["episode_num"] == state["episode_filter"]]
+        if filtered:
+            docs = filtered
+    return {**state, "docs": docs}
+
+
+def grade_documents(state: CRAGState) -> CRAGState:
+    """Grade whether retrieved docs are relevant."""
+    grade = "relevant" if state["docs"] else "irrelevant"
+    return {**state, "grade": grade}
+
+
+def rewrite_query(state: CRAGState) -> CRAGState:
+    """Broaden query on retry."""
+    return {
+        **state,
+        "question": state["question"].replace("?", "").strip() + " 에피소드",
+        "episode_filter": None,
+        "retries": state["retries"] + 1,
+    }
+
+
+def generate_answer(state: CRAGState) -> CRAGState:
+    """Generate final v2 CRAG response."""
+    if not state["docs"]:
+        return {**state, "answer": "[v2 CRAG] 제공된 데이터셋에서 근거를 찾지 못했습니다."}
+    top = state["docs"][0]
+    return {**state, "answer": f"[v2 CRAG] ({top['title']}) {top['text'][:180]}"}
+
+
+def decide_next(state: CRAGState) -> Literal["generate", "rewrite"]:
+    if state["grade"] == "relevant" or state["retries"] >= 1:
+        return "generate"
+    return "rewrite"
+
+
+def build_v2_crag_agent():
+    v1_mod = _load_v1()
+    retriever = v1_mod.VectorRAGBaselineV1()
+
+    builder = StateGraph(CRAGState)
+    builder.add_node("extract_filter", extract_metadata_filter)
+    builder.add_node("retrieve", lambda s: retrieve_with_filter(s, retriever))
+    builder.add_node("grade", grade_documents)
+    builder.add_node("rewrite", rewrite_query)
+    builder.add_node("generate", generate_answer)
+
+    builder.add_edge(START, "extract_filter")
+    builder.add_edge("extract_filter", "retrieve")
+    builder.add_edge("retrieve", "grade")
+    builder.add_conditional_edges("grade", decide_next, {"generate": "generate", "rewrite": "rewrite"})
+    builder.add_edge("rewrite", "retrieve")
+    builder.add_edge("generate", END)
+    return builder.compile()
+
+
+if __name__ == "__main__":
+    agent = build_v2_crag_agent()
+    out = agent.invoke(
+        {"question": "1화 탄지로", "episode_filter": None, "docs": [], "grade": "", "retries": 0, "answer": ""}
+    )
+    print(out["answer"])

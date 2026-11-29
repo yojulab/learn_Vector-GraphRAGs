@@ -1,0 +1,14 @@
+flowchart TD
+    START(["사용자 질의"]) --> ROUTER{"질의 의도 라우터"}
+    ROUTER -->|factual / filtered| VEC["VectorRAG 검색 (pgvector / Neo4j Vector)"]
+    ROUTER -->|multihop / aggregation| CYP["Text2Cypher 생성"]
+    ROUTER -->|hybrid| BOTH["Vector + Graph 병렬 탐색"]
+    CYP --> GUARD{"Read-Only 가드레일"}
+    GUARD -->|위반| REJECT["차단 및 재작성"]
+    GUARD -->|통과| EXEC["GraphDB 실행 (Neo4j / AGE)"]
+    EXEC -->|구문 오류| HEAL["Self-Healing Cypher 수정"]
+    HEAL --> EXEC
+    EXEC -->|성공| FUSE["컨텍스트 융합 & 근거 생성"]
+    VEC --> FUSE
+    BOTH --> FUSE
+    FUSE --> END(["최종 응답 + 출처"])

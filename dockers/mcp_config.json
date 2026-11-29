@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "graphdb-mcp": {
+      "command": "python",
+      "args": [
+        "chapters/ch18_fastapi_mcp_serving_and_feedback_loop/02_mcp_graphdb_server.py"
+      ],
+      "env": {
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5432",
+        "NEO4J_URI": "bolt://localhost:7687"
+      }
+    }
+  }
+}

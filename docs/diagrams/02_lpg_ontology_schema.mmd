@@ -1,0 +1,22 @@
+erDiagram
+    HUMAN {
+        string id
+        string name
+        string role
+        string breathing_style
+    }
+    DEMON {
+        string id
+        string name
+        string rank
+        string blood_art
+    }
+    EPISODE {
+        string id
+        int episode_num
+        string title
+    }
+    HUMAN ||--o{ DEMON : "FIGHTS / DEFEATS"
+    HUMAN ||--o{ HUMAN : "TRAINS / PROTECTS / ALLY_OF"
+    HUMAN }o--|| EPISODE : "APPEARS_IN"
+    DEMON }o--|| EPISODE : "APPEARS_IN"

@@ -1,0 +1,5 @@
+{"id": "gold_01", "query_type": "factual", "question": "카마도 네즈코가 도깨비로 변한 직후 탄지로를 만난 인물은 누구인가요?", "expected_answer": "토미오카 기유", "expected_route": "vector", "key_entities": ["카마도 탄지로", "카마도 네즈코", "토미오카 기유"]}
+{"id": "gold_02", "query_type": "filtered", "question": "나타구모산 에피소드에서 루이와 싸운 귀살대원은 누구인가요?", "expected_answer": "카마도 탄지로, 토미오카 기유", "expected_route": "hybrid", "key_entities": ["루이", "카마도 탄지로", "토미오카 기유"]}
+{"id": "gold_03", "query_type": "multihop", "question": "우로코다키 사콘지에게 훈련을 받고 최종 선별에서 탄지로가 만난 영혼들은 누구인가요?", "expected_answer": "사비토, 마코모", "expected_route": "graph", "key_entities": ["우로코다키 사콘지", "사비토", "마코모", "카마도 탄지로"]}
+{"id": "gold_04", "query_type": "aggregation", "question": "지식그래프에 등록된 전체 관계 타입 중 전투(FIGHTS)와 보호(PROTECTS) 관계의 빈도는 어떻게 되나요?", "expected_answer": "그래프 통계 기반 집계", "expected_route": "graph", "key_entities": ["FIGHTS", "PROTECTS"]}
+{"id": "gold_05", "query_type": "unanswerable", "question": "귀멸의 칼날 세계관에서 스마트폰 앱으로 일륜도를 주문하는 방법은 무엇인가요?", "expected_answer": "데이터셋에 근거가 없어 답변할 수 없습니다.", "expected_route": "abstain", "key_entities": []}

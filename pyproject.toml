@@ -1,0 +1,59 @@
+[project]
+name = "learn-vector-graphrags"
+version = "0.1.0"
+description = "RAG · LangGraph · GraphRAG 실무 과정 및 출판용 통합 프로젝트 (VectorRAG v1~v2 vs Neo4j v3 vs Apache AGE v4)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "beautifulsoup4>=4.13.5",
+    "fastapi>=0.115.0",
+    "ipykernel>=6.29.0",
+    "jupyter>=1.1.0",
+    "langchain>=0.3.0",
+    "langchain-community>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langfuse>=2.0.0",
+    "langgraph>=0.2.0",
+    "matplotlib>=3.9.0",
+    "neo4j>=5.20.0",
+    "neo4j-graphrag[openai]>=1.10.0",
+    "numpy>=1.26.0",
+    "openai>=1.55.0",
+    "pandas>=2.2.0",
+    "pgvector>=0.3.0",
+    "playwright>=1.40.0",
+    "psycopg[binary]>=3.2.0",
+    "psycopg2-binary>=2.9.9",
+    "pydantic>=2.9.0",
+    "python-dotenv>=1.0.1",
+    "rank-bm25>=0.2.2",
+    "requests>=2.32.3",
+    "scikit-learn>=1.5.0",
+    "uvicorn>=0.30.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.7.0",
+]
+pinecone = [
+    "langchain-pinecone>=0.2.0",
+    "pinecone>=5.0.0",
+]
+rerank = [
+    "cohere>=5.11.0",
+    "sentence-transformers>=3.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["chapters"]
+python_files = ["*verify*.py", "test_*.py"]

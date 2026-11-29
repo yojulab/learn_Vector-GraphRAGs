@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+dockers/.env
+!.env.example
+!dockers/.env.docker
+
+# Data & Output Artifacts
+*.log
+*.png
+!docs/**/*.png
+dockers/postgres/data/
+dockers/neo4j/data/
+dockers/ollama/data/
+
+# OS
+.DS_Store
+Thumbs.db

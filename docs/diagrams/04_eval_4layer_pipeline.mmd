@@ -1,0 +1,8 @@
+flowchart LR
+    GS["5종 Golden Dataset"] --> L1["Layer 1: KG & 인덱스 무결성"]
+    L1 --> L2["Layer 2: RAG Precision/Recall & Cypher 정확도"]
+    L2 --> L3["Layer 3: LangGraph Trajectory & 가드레일"]
+    L3 --> L4["Layer 4: Position-Swap Pairwise LLM-as-a-Judge"]
+    L4 --> GATE{"CI 회귀 게이트"}
+    GATE -->|PASS| DEPLOY["FastAPI / MCP 프로덕션 서빙"]
+    GATE -->|FAIL| HALT["배포 차단 및 리포트"]

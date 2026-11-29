@@ -1,0 +1,7 @@
+flowchart LR
+    T["원본 텍스트 / 문서"] --> TOK["토큰화 (Tokenizer)"]
+    TOK --> EMB["임베딩 모델 (bge-m3 / OpenAI)"]
+    EMB --> VEC["고차원 밀집 벡터 (1024-d)"]
+    VEC --> IDX["ANN / HNSW 인덱스 (pgvector / Pinecone)"]
+    Q["사용자 질의"] --> EMB
+    IDX --> SIM["코사인 유사도 / 내적 Top-K"]

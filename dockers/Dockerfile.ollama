@@ -1,0 +1,30 @@
+FROM ollama/ollama:latest
+
+ENV LANG=ko_KR.UTF-8 \
+    LANGUAGE=ko_KR:ko \
+    LC_ALL=ko_KR.UTF-8 \
+    TZ=Asia/Seoul
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    wget \
+    procps \
+    locales \
+    && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
+    && echo $TZ > /etc/timezone \
+    && sed -i '/ko_KR.UTF-8/s/^# //g' /etc/locale.gen \
+    && locale-gen \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN echo '#!/bin/bash' > /entrypoint.sh && \
+    echo '/bin/ollama serve &' >> /entrypoint.sh && \
+    echo 'pid=$!' >> /entrypoint.sh && \
+    echo 'until ollama list >/dev/null 2>&1; do echo "Waiting for Ollama service..."; sleep 2; done' >> /entrypoint.sh && \
+    echo 'echo "Pulling LLM & Embedding models..."' >> /entrypoint.sh && \
+    echo 'ollama pull "${LLM_MODEL:?LLM_MODEL is not set}"' >> /entrypoint.sh && \
+    echo 'ollama pull "${EMBEDDING_MODEL:?EMBEDDING_MODEL is not set}"' >> /entrypoint.sh && \
+    echo 'echo "Ollama ready!"' >> /entrypoint.sh && \
+    echo 'wait $pid' >> /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
