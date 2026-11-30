@@ -23,6 +23,7 @@ dockers/.env
 *.log
 *.png
 !docs/**/*.png
+lib/
 dockers/postgres/data/
 dockers/neo4j/data/
 dockers/ollama/data/
