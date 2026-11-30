@@ -1,7 +1,8 @@
-"""Ch.09 - 02: VectorRAG v1 Baseline (단순 키워드/임베딩 Top-K 기준선)."""
+"""Ch.09 - 02: VectorRAG v1 Baseline (단순 키워드/임베딩 Top-K 기준선, 한글 출력)."""
 
 from __future__ import annotations
 
+import importlib.util
 import math
 import re
 import sys
@@ -12,7 +13,8 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-import importlib.util  # noqa: E402
+import ai_provider  # noqa: E402
+import config  # noqa: E402
 
 
 def _load_prep():
@@ -59,12 +61,15 @@ def _cosine_bow(a: Counter[str], b: Counter[str]) -> float:
 
 
 class VectorRAGBaselineV1:
-    """Lightweight offline-capable v1 baseline retriever."""
+    """한글 응답을 지원하는 오프라인 겸용 VectorRAG v1 기준선."""
 
     def __init__(self) -> None:
         prep = _load_prep()
         self.chunks = prep.chunk_episodes(prep.load_unified_episodes())
-        self.vectors = [_tokenize(c["text"] + " " + c["title"]) for c in self.chunks]
+        self.vectors = [
+            _tokenize(f"{c['title_ko']} {c['summary_ko']} {c['text']} {c['title']}")
+            for c in self.chunks
+        ]
 
     def query(self, question: str, top_k: int = 3) -> dict:
         q_vec = _tokenize(question)
@@ -75,11 +80,21 @@ class VectorRAGBaselineV1:
         scored.sort(key=lambda x: x[0], reverse=True)
         top = [c for score, c in scored[:top_k] if score > 0]
         if not top:
-            return {"version": "v1", "answer": "관련 문서를 찾지 못했습니다.", "contexts": []}
-        snippet = top[0]["text"][:180]
+            return {"version": "v1", "answer": "[v1 Baseline] 관련 에피소드 문서를 찾지 못했습니다.", "contexts": []}
+
+        c0 = top[0]
+        # AI Provider가 오프라인 폴백이 아닌 실서버(Ollama/OpenAI 등)인 경우 요약 보강
+        answer = f"[v1 Baseline] {c0['title_ko']}: {c0['summary_ko']}"
+        if config.AI_PROVIDER not in ("offline",):
+            provider = ai_provider.get_ai_provider()
+            live = provider.ask(
+                f"다음 근거만 바탕으로 한국어로 1~2문장 답변하세요.\n근거: {c0['title_ko']} - {c0['summary_ko']}\n질문: {question}"
+            )
+            if not live.startswith("[OfflineFallback") and not live.startswith("[OfflineProvider"):
+                answer = f"[v1 Baseline] {c0['title_ko']}: {live.strip()}"
         return {
             "version": "v1",
-            "answer": f"[v1 Baseline] {top[0]['title']}: {snippet}",
+            "answer": answer,
             "contexts": top,
         }
 

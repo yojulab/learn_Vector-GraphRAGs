@@ -100,35 +100,7 @@
                   // adding nodes and edges to the graph
                   data = {nodes: nodes, edges: edges};
 
-                  var options = {
-    "configure": {
-        "enabled": false
-    },
-    "edges": {
-        "color": {
-            "inherit": true
-        },
-        "smooth": {
-            "enabled": true,
-            "type": "dynamic"
-        }
-    },
-    "interaction": {
-        "dragNodes": true,
-        "hideEdgesOnDrag": false,
-        "hideNodesOnDrag": false
-    },
-    "physics": {
-        "enabled": true,
-        "stabilization": {
-            "enabled": true,
-            "fit": true,
-            "iterations": 1000,
-            "onlyDynamicEdges": false,
-            "updateInterval": 50
-        }
-    }
-};
+                  var options = {"physics": {"enabled": true, "barnesHut": {"gravitationalConstant": -4500, "centralGravity": 0.25, "springLength": 170, "springConstant": 0.04, "damping": 0.45, "avoidOverlap": 0.6}, "stabilization": {"enabled": true, "iterations": 250, "updateInterval": 25, "fit": true}}, "interaction": {"hover": true, "navigationButtons": true}};
 
                   
 
@@ -151,5 +123,31 @@
               }
               drawGraph();
         </script>
-    </body>
+    
+<div id="physics-controls" style="position:fixed;top:14px;right:14px;z-index:9999;background:#1e293b;border:1px solid #475569;border-radius:8px;padding:8px 12px;color:#e2e8f0;font-family:sans-serif;font-size:13px;display:flex;gap:8px;align-items:center;">
+  <span id="physics-status">안정화 계산 중...</span>
+  <button id="toggle-physics" onclick="togglePhysics()" style="background:#38bdf8;color:#0f172a;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;font-weight:700;">물리 재개</button>
+  <button onclick="network.fit()" style="background:#334155;color:#e2e8f0;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;">화면 맞춤</button>
+</div>
+<script>
+  var physicsRunning = false;
+  function updatePhysicsUI() {
+    document.getElementById("physics-status").innerText = physicsRunning ? "물리 시뮬레이션 활성" : "레이아웃 고정됨 (정지)";
+    document.getElementById("toggle-physics").innerText = physicsRunning ? "정지(고정)" : "물리 재개";
+  }
+  function togglePhysics() {
+    physicsRunning = !physicsRunning;
+    network.setOptions({ physics: { enabled: physicsRunning } });
+    updatePhysicsUI();
+  }
+  if (typeof network !== "undefined") {
+    network.once("stabilizationIterationsDone", function () {
+      physicsRunning = false;
+      network.setOptions({ physics: { enabled: false } });
+      network.fit();
+      updatePhysicsUI();
+    });
+  }
+</script>
+</body>
 </html>

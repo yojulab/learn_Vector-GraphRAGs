@@ -1,4 +1,4 @@
-"""Ch.09 - 03: VectorRAG v2 (Metadata Filter + LangGraph CRAG Self-Correction)."""
+"""Ch.09 - 03: VectorRAG v2 (Metadata Filter + LangGraph CRAG Self-Correction, 한글 출력)."""
 
 from __future__ import annotations
 
@@ -31,31 +31,31 @@ class CRAGState(TypedDict):
 
 
 def extract_metadata_filter(state: CRAGState) -> CRAGState:
-    """Extract episode_num filter if mentioned in query."""
+    """질의 내 'N화' 메타데이터 필터 추출."""
     m = re.search(r"(\d+)\s*화", state["question"])
     ep_num = int(m.group(1)) if m else None
     return {**state, "episode_filter": ep_num}
 
 
 def retrieve_with_filter(state: CRAGState, retriever) -> CRAGState:
-    """Retrieve chunks, applying metadata filter when present."""
-    res = retriever.query(state["question"], top_k=5)
+    """메타데이터 필터가 있을 경우 해당 에피소드 청크로 우선 제한."""
+    res = retriever.query(state["question"], top_k=8)
     docs = res["contexts"]
     if state["episode_filter"] is not None:
-        filtered = [d for d in docs if d["episode_num"] == state["episode_filter"]]
+        filtered = [c for c in retriever.chunks if c["episode_num"] == state["episode_filter"]]
         if filtered:
             docs = filtered
     return {**state, "docs": docs}
 
 
 def grade_documents(state: CRAGState) -> CRAGState:
-    """Grade whether retrieved docs are relevant."""
+    """검색된 문서 적합성 평가."""
     grade = "relevant" if state["docs"] else "irrelevant"
     return {**state, "grade": grade}
 
 
 def rewrite_query(state: CRAGState) -> CRAGState:
-    """Broaden query on retry."""
+    """재검색 시 질의 확장 및 필터 완화."""
     return {
         **state,
         "question": state["question"].replace("?", "").strip() + " 에피소드",
@@ -65,11 +65,15 @@ def rewrite_query(state: CRAGState) -> CRAGState:
 
 
 def generate_answer(state: CRAGState) -> CRAGState:
-    """Generate final v2 CRAG response."""
+    """한글 기반 v2 CRAG 최종 응답 생성."""
     if not state["docs"]:
         return {**state, "answer": "[v2 CRAG] 제공된 데이터셋에서 근거를 찾지 못했습니다."}
     top = state["docs"][0]
-    return {**state, "answer": f"[v2 CRAG] ({top['title']}) {top['text'][:180]}"}
+    filter_note = f"필터={state['episode_filter']}화" if state["episode_filter"] else "전체 탐색"
+    return {
+        **state,
+        "answer": f"[v2 CRAG | {filter_note} | 등급={state['grade']}] {top['title_ko']}: {top['summary_ko']}",
+    }
 
 
 def decide_next(state: CRAGState) -> Literal["generate", "rewrite"]:

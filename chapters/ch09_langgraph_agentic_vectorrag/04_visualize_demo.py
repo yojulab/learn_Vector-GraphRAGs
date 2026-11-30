@@ -1,4 +1,4 @@
-"""Ch.09 시각화: VectorRAG v1(Baseline) vs v2(Metadata+CRAG) Side-by-Side 비교."""
+"""Ch.09 시각화: VectorRAG v1(Baseline) vs v2(Metadata+CRAG) 한글 Side-by-Side 비교."""
 
 from __future__ import annotations
 
@@ -26,18 +26,27 @@ def main() -> Path:
     v1 = _load("02_vectorrag_v1_baseline.py").VectorRAGBaselineV1()
     v2_agent = _load("03_vectorrag_v2_metadata_crag.py").build_v2_crag_agent()
 
-    query = "1화 탄지로"
-    r1 = v1.query(query)["answer"]
-    r2 = v2_agent.invoke({"question": query, "episode_filter": None, "docs": [], "grade": "", "retries": 0, "answer": ""})["answer"]
+    queries = ["1화 탄지로", "3화 사비토 마코모"]
+    table_rows = []
+    html_rows = []
+    for q in queries:
+        r1 = v1.query(q)["answer"]
+        r2 = v2_agent.invoke({"question": q, "episode_filter": None, "docs": [], "grade": "", "retries": 0, "answer": ""})["answer"]
+        table_rows.append([q, r1, r2])
+        html_rows.append(
+            f"<tr><td><b>{html.escape(q)}</b></td><td>{html.escape(r1)}</td><td class='ok'>{html.escape(r2)}</td></tr>"
+        )
 
-    visualizer.render_cli_table(f"Ch.09 Side-by-Side ({query})", ["Architecture", "Response"], [["v1 Baseline", r1], ["v2 Metadata+CRAG", r2]])
+    visualizer.render_cli_table("Ch.09 VectorRAG v1 vs v2 한글 비교", ["질의", "v1 Baseline", "v2 Metadata+CRAG"], table_rows)
     body = f"""
-    <div class="card"><h3>질의: {html.escape(query)}</h3>
-      <table><tr><th>버전</th><th>응답 결과</th></tr>
-      <tr><td><b>v1 Baseline</b></td><td>{html.escape(r1)}</td></tr>
-      <tr><td><b>v2 Metadata+CRAG</b></td><td class="ok">{html.escape(r2)}</td></tr></table>
+    <div class="card">
+      <h3>동일 질의에 대한 v1(단순 벡터) vs v2(메타데이터 필터 + CRAG) 한글 응답 비교</h3>
+      <table>
+        <tr><th>질의</th><th>v1 Baseline</th><th>v2 Metadata + CRAG</th></tr>
+        {"".join(html_rows)}
+      </table>
     </div>"""
-    out = visualizer.save_html_card("ch09_v1_vs_v2.html", "Ch.09 VectorRAG v1 vs v2 비교 패널", body)
+    out = visualizer.save_html_card("ch09_v1_vs_v2.html", "Ch.09 VectorRAG v1 vs v2 비교 패널 (한글)", body)
     visualizer.render_cli_panel("HTML Saved", str(out))
     return out
 
