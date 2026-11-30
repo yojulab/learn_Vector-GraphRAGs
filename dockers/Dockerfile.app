@@ -31,6 +31,7 @@ WORKDIR /apps
 RUN git clone -b "${GIT_BRANCH}" "${REPO_URL}" /apps/learn_Vector-GraphRAGs
 
 WORKDIR /apps/learn_Vector-GraphRAGs
+RUN cp -n .env.local.example .env.local || true
 RUN uv pip install --system --no-cache -r pyproject.toml
 
 ENV PYTHONPATH=/apps/learn_Vector-GraphRAGs

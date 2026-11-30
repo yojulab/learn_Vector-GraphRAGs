@@ -15,6 +15,7 @@ from neo4j_graphrag.llm.types import LLMResponse
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR))
+import ai_provider
 import config
 
 def get_neo4j_driver():
@@ -26,12 +27,13 @@ def get_neo4j_driver():
 
 class CleanOpenAILLM(OpenAILLM):
     """
-    추론 모델(sam860/exaone-4.0 등)의 <think>...</think> 블록을
-    정규식으로 사전 제거하여 안전한 Cypher/응답을 보장하는 커스텀 LLM
+    Any-AI Provider(.env.local) 연동 + 추론 모델의 <think>...</think> 블록 제거로
+    안전한 Cypher/응답을 보장하는 커스텀 LLM 래퍼
     """
-    def invoke(self, input_text: str) -> LLMResponse:
-        response = super().invoke(input_text)
-        content = response.content
+    def invoke(self, input_text: str, message_history=None, system_instruction=None) -> LLMResponse:
+        provider = ai_provider.get_ai_provider(model=getattr(self, "model_name", None) or config.LLM_MODEL)
+        content = provider.ask(input_text, system=system_instruction)
+        response = LLMResponse(content=content)
 
         # 1. <think>...</think> 블록 제거
         content = re.sub(r'<think>.*?</think>', '', content, flags=re.DOTALL)
@@ -62,29 +64,19 @@ class CleanOpenAILLM(OpenAILLM):
         return response
 
 class Neo4jEmbedder:
-    """1024차원 bge-m3 임베딩 생성기"""
+    """BaseAIProvider를 통해 Any-AI 임베딩을 생성하는 Neo4j용 임베더"""
     def __init__(self, model: str = config.EMBEDDING_MODEL):
-        self.client = openai.OpenAI(
-            api_key=config.OPENAI_API_KEY,
-            base_url=config.MODEL_API_URL,
-            timeout=300.0
-        )
+        self.provider = ai_provider.get_embedding_provider(embedding_model=model)
         self.model = model
 
     def embed_query(self, text: str) -> List[float]:
-        res = self.client.embeddings.create(model=self.model, input=[text])
-        return res.data[0].embedding
+        return self.provider.embed_query(text)
 
     def embed_documents(self, texts: List[str], batch_size: int = 50) -> List[List[float]]:
         all_embeddings: List[List[float]] = []
         for i in range(0, len(texts), batch_size):
             batch = texts[i:i + batch_size]
-            try:
-                res = self.client.embeddings.create(model=self.model, input=batch)
-                all_embeddings.extend([d.embedding for d in res.data])
-            except Exception as e:
-                print(f"⚠️ 임베딩 배치 오류: {e}")
-                all_embeddings.extend([[0.0] * config.EMBEDDING_DIMENSION for _ in batch])
+            all_embeddings.extend(self.provider.embed(batch))
         return all_embeddings
 
 SCHEMA_NODES = """

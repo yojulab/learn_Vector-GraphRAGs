@@ -3,6 +3,7 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+import ai_provider
 import config
 import asyncio
 import time
@@ -45,51 +46,21 @@ def create_relationship_text(rel: Neo4jRelationship, node_map: Dict[str, Neo4jNo
 # OpenAI-compatible Embeddings Class
 # ============================================================
 
-def _deterministic_embed(text: str, dim: int = 1024) -> List[float]:
-    """Deterministic unit-normalized hash embedding fallback when API/Ollama is offline."""
-    import hashlib
-    import math
+class ProviderEmbeddings:
+    """BaseAIProvider 인터페이스를 통해 Any-AI 임베딩을 생성하는 Neo4j용 래퍼"""
 
-    vec = [0.0] * dim
-    tokens = text.lower().split() or [text.lower()]
-    for tok in tokens:
-        digest = hashlib.sha256(tok.encode("utf-8")).digest()
-        for idx in range(0, len(digest), 2):
-            pos = int.from_bytes(digest[idx : idx + 2], "big") % dim
-            vec[pos] += 1.0
-    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
-    return [v / norm for v in vec]
-
-
-class OpenAIEmbeddings:
-    """OpenAI API 호환 임베딩 생성 (Ollama 및 오프라인 결정론적 폴백 지원)"""
-
-    def __init__(self, model: str, api_key: str, base_url: str):
-        self.client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=10.0)
+    def __init__(self, model: str = config.EMBEDDING_MODEL, **_: object):
+        self.provider = ai_provider.get_embedding_provider(embedding_model=model)
         self.model = model
 
     def embed_query(self, text: str) -> List[float]:
-        """단일 텍스트 임베딩"""
-        try:
-            response = self.client.embeddings.create(model=self.model, input=[text])
-            return response.data[0].embedding
-        except Exception:
-            return _deterministic_embed(text)
+        return self.provider.embed_query(text)
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
-        """배치 텍스트 임베딩 (최대 100개씩)"""
-        all_embeddings = []
+        all_embeddings: List[List[float]] = []
         batch_size = 100
-
         for i in range(0, len(texts), batch_size):
-            batch = texts[i : i + batch_size]
-            try:
-                response = self.client.embeddings.create(model=self.model, input=batch)
-                all_embeddings.extend([data.embedding for data in response.data])
-            except Exception as e:
-                print(f"⚠️  Embedding batch {i//batch_size + 1} offline fallback: {e}")
-                all_embeddings.extend([_deterministic_embed(t) for t in batch])
-
+            all_embeddings.extend(self.provider.embed(texts[i : i + batch_size]))
         return all_embeddings
 
 
@@ -265,12 +236,8 @@ class Neo4jCreateWriter(KGWriter):
 async def write_to_neo4j(graph: Neo4jGraph):
     driver = GraphDatabase.driver(config.NEO4J_URI, auth=(config.NEO4J_USER, config.NEO4J_PASSWORD))
     
-    # Initialize embedder
-    embedder = OpenAIEmbeddings(
-        model=config.EMBEDDING_MODEL,
-        api_key=config.OPENAI_API_KEY,
-        base_url=config.MODEL_API_URL
-    )
+    # Initialize Any-AI embedder (.env.local SSOT)
+    embedder = ProviderEmbeddings(model=config.EMBEDDING_MODEL)
     
     writer = Neo4jCreateWriter(driver, neo4j_database=config.NEO4J_DATABASE, embedder=embedder)
     result = await writer.run(graph)

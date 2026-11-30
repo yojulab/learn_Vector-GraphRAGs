@@ -11,7 +11,7 @@
 - 관련 문서: [`docs/ARCHITECTURE_DECISION.md`](../../docs/ARCHITECTURE_DECISION.md), [`docs/EVALUATION_RUBRIC.md`](../../docs/EVALUATION_RUBRIC.md)
 
 ## 3. 실습 구현 (Hands-on)
-- 주요 실습 파일: `01_word_to_sentence_embedding.ipynb ~ 03_embedding_2d_3d_visual.ipynb`
+- 주요 실습 파일: `01_word_to_sentence_embedding.py ~ 03_embedding_2d_3d_visual.py`
 - 실행 전 루트 `.env` 또는 `dockers/.env.docker` 설정을 확인하세요.
 
 ## 4. 검증 결과 (Verify)

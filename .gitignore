@@ -13,8 +13,10 @@ venv/
 
 # Environment & Secrets
 .env
+.env.local
 dockers/.env
 !.env.example
+!.env.local.example
 !dockers/.env.docker
 
 # Data & Output Artifacts

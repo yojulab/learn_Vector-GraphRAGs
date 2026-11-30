@@ -19,18 +19,19 @@ EVAL_DATAS_DIR = DATAS_DIR / "eval"
 DOCS_DIR = BASE_DIR / "docs"
 CHAPTERS_DIR = BASE_DIR / "chapters"
 
+LOCAL_ENV = BASE_DIR / ".env.local"
+LOCAL_ENV_EXAMPLE = BASE_DIR / ".env.local.example"
 ROOT_ENV = BASE_DIR / ".env"
 DOCKER_ENV = BASE_DIR / "dockers" / ".env"
 DOCKER_ENV_TEMPLATE = BASE_DIR / "dockers" / ".env.docker"
 
-if ROOT_ENV.exists():
-    load_dotenv(dotenv_path=ROOT_ENV, override=False)
-elif DOCKER_ENV.exists():
-    load_dotenv(dotenv_path=DOCKER_ENV, override=False)
-elif DOCKER_ENV_TEMPLATE.exists():
-    load_dotenv(dotenv_path=DOCKER_ENV_TEMPLATE, override=False)
-else:
-    load_dotenv(override=False)
+ACTIVE_ENV_FILE = "process_env"
+for _candidate in (LOCAL_ENV, ROOT_ENV, DOCKER_ENV, LOCAL_ENV_EXAMPLE, DOCKER_ENV_TEMPLATE):
+    if _candidate.exists():
+        # override=False preserves container-injected environment variables (e.g. Docker Compose env_file)
+        load_dotenv(dotenv_path=_candidate, override=False)
+        if ACTIVE_ENV_FILE == "process_env":
+            ACTIVE_ENV_FILE = str(_candidate.name)
 
 
 # ============================================================
@@ -44,7 +45,7 @@ POSTGRES_HOST = os.getenv("POSTGRES_HOST", "localhost")
 POSTGRES_PORT = int(os.getenv("POSTGRES_PORT", "5432"))
 POSTGRES_USER = os.getenv("POSTGRES_USER", "admin")
 POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "admin123")
-POSTGRES_DB = os.getenv("POSTGRES_DB", "db_vector_graphrag")
+POSTGRES_DB = os.getenv("POSTGRES_DB", "db_graphrag_agent")
 AGE_GRAPH_NAME = os.getenv("AGE_GRAPH_NAME", "demon_slayer")
 
 # Neo4j (Track A)
@@ -53,12 +54,27 @@ NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
 NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "admin123")
 NEO4J_DATABASE = os.getenv("NEO4J_DATABASE", "neo4j")
 
-# AI / LLM & Embedding Settings
-LLM_MODEL = os.getenv("LLM_MODEL", "sam860/exaone-4.0:1.2b-thinking-Q8_0")
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3:567m")
+# ============================================================
+# Unified Any-AI Provider Settings (.env.local SSOT)
+# ============================================================
+AI_PROVIDER = os.getenv("AI_PROVIDER", "ollama").strip().lower()
 MODEL_API_URL = os.getenv("MODEL_API_URL", "http://localhost:11434/v1")
+AI_BASE_URL = os.getenv("AI_BASE_URL", MODEL_API_URL)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "ollama")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+AI_API_KEY = os.getenv("AI_API_KEY", "") or {
+    "anthropic": ANTHROPIC_API_KEY,
+    "gemini": GEMINI_API_KEY,
+}.get(AI_PROVIDER, OPENAI_API_KEY)
+
+LLM_MODEL = os.getenv("LLM_MODEL", "sam860/exaone-4.0:1.2b-thinking-Q8_0")
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", AI_PROVIDER).strip().lower()
+EMBEDDING_API_KEY = os.getenv("EMBEDDING_API_KEY", AI_API_KEY)
+EMBEDDING_BASE_URL = os.getenv("EMBEDDING_BASE_URL", AI_BASE_URL)
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3:567m")
 EMBEDDING_DIMENSION = int(os.getenv("EMBEDDING_DIMENSION", "1024"))
+AI_FALLBACK_OFFLINE = os.getenv("AI_FALLBACK_OFFLINE", "true").lower() in ("true", "1", "t", "yes")
 
 # Optional External API Keys
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY", "")

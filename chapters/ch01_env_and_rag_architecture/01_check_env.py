@@ -10,6 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+import ai_provider  # noqa: E402
 import config  # noqa: E402
 
 REQUIRED_PACKAGES = [
@@ -41,12 +42,18 @@ def check_environment() -> dict[str, object]:
         "docs": config.DOCS_DIR.exists(),
     }
 
+    provider = ai_provider.get_ai_provider()
+    emb_provider = ai_provider.get_embedding_provider()
+
     return {
         "python_version": sys.version.split()[0],
+        "active_env_file": config.ACTIVE_ENV_FILE,
         "missing_packages": missing,
         "directories": dirs_ok,
-        "llm_model": config.LLM_MODEL,
-        "embedding_model": config.EMBEDDING_MODEL,
+        "ai_provider": provider.provider_name,
+        "llm_model": provider.model,
+        "embedding_provider": emb_provider.provider_name,
+        "embedding_model": emb_provider.embedding_model,
         "postgres_dsn": f"{config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DB}",
         "neo4j_uri": config.NEO4J_URI,
     }

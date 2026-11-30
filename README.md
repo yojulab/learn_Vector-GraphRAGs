@@ -21,8 +21,9 @@
 ## 2. 빠른 시작 (Quick Start)
 
 ```bash
-# 1. 환경 변수 템플릿 복사
-cp .env.example .env
+# 1. 통합 환경 변수 파일(.env.local) 생성 및 AI 회사·API Key·모델 설정
+cp .env.local.example .env.local
+# .env.local 내부에서 AI_PROVIDER(ollama/openai/anthropic/gemini), AI_API_KEY, LLM_MODEL 등 지정
 
 # 2. Python 의존성 설치 (uv 권장)
 uv sync
@@ -34,6 +35,10 @@ cd dockers && ./run.sh --profile core up -d
 python chapters/ch01_env_and_rag_architecture/01_check_env.py
 python chapters/ch01_env_and_rag_architecture/02_healthcheck_stack.py
 ```
+
+### Any-AI Provider 인터페이스 (`ai_provider.py`)
+- 모든 챕터(`.py`)는 `BaseAIProvider` 추상 인터페이스를 상속한 프로바이더(`OpenAICompatibleProvider`, `AnthropicProvider`, `GeminiProvider`, `OfflineFallbackProvider`)를 통해 동작합니다.
+- `.env.local`의 `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `LLM_MODEL`, `EMBEDDING_MODEL`만 변경하면 코드 수정 없이 AI 회사를 전환할 수 있습니다.
 
 ---
 

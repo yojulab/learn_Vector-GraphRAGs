@@ -22,6 +22,7 @@ import openai
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR))
+import ai_provider
 import config
 from chapters.ch10_ontology_and_lpg_extraction.lpg_schema import (
     VALID_NODES,
@@ -33,10 +34,7 @@ from chapters.ch10_ontology_and_lpg_extraction.lpg_schema import (
     LPGGraph
 )
 
-client = openai.OpenAI(
-    api_key=config.OPENAI_API_KEY,
-    base_url=config.MODEL_API_URL
-)
+client = ai_provider.get_ai_provider().as_openai_client()
 
 def build_production_lpg(raw_data_path: str = "datas/raw/raw_data.json") -> LPGGraph:
     """

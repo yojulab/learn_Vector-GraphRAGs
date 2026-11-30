@@ -19,6 +19,7 @@ from typing import List, Dict, Any, Optional, Tuple
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+import ai_provider
 import config
 import openai
 import os
@@ -29,12 +30,9 @@ from enum import Enum
 from tqdm import tqdm
 
 # ============================================================
-# OpenAI 클라이언트 초기화
+# Any-AI 클라이언트 초기화 (.env.local SSOT)
 # ============================================================
-client = openai.OpenAI(
-    api_key=config.OPENAI_API_KEY,
-    base_url=config.MODEL_API_URL
-)
+client = ai_provider.get_ai_provider().as_openai_client()
 
 # ============================================================
 # 질문 유형 정의

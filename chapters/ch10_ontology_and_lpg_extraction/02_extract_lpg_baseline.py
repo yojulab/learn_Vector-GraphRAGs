@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR))
+import ai_provider
 import config
 from chapters.ch10_ontology_and_lpg_extraction.lpg_schema import (
     VALID_NODES,
@@ -26,10 +27,7 @@ from chapters.ch10_ontology_and_lpg_extraction.lpg_schema import (
     LPGGraph
 )
 
-client = openai.OpenAI(
-    api_key=config.OPENAI_API_KEY,
-    base_url=config.MODEL_API_URL
-)
+provider = ai_provider.get_ai_provider()
 
 class RawNode(BaseModel):
     id: str
@@ -65,12 +63,7 @@ Additional rules:
 """
 
 def llm_call_structured(prompt: str) -> GraphResponse:
-    resp = client.beta.chat.completions.parse(
-        model=config.LLM_MODEL,
-        messages=[{"role": "user", "content": prompt}],
-        response_format=GraphResponse,
-    )
-    return resp.choices[0].message.parsed
+    return provider.chat_structured(prompt, GraphResponse, temperature=0.0)
 
 def extract_baseline_lpg(raw_data_path: str = "datas/raw/raw_data.json") -> LPGGraph:
     file_path = BASE_DIR / raw_data_path

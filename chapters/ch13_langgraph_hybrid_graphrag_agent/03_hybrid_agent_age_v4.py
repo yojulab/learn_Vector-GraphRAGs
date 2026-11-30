@@ -20,15 +20,12 @@ import openai
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE_DIR))
+import ai_provider
 import config
 from chapters.ch12_graphrag_track_b_apache_age.common_age import get_age_connection, parse_agtype, AGEEmbedder
 
 embedder = AGEEmbedder()
-client = openai.OpenAI(
-    api_key=config.OPENAI_API_KEY,
-    base_url=config.MODEL_API_URL,
-    timeout=300.0
-)
+client = ai_provider.get_ai_provider().as_openai_client()
 
 class QueryType(Enum):
     SINGLE_ENTITY = "single_entity"
