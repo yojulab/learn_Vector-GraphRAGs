@@ -3,7 +3,7 @@
 (src/01_lpg_builder/2_lpg_schema.py)
 
 LPG 3대 핵심 구성요소:
-1. Node (Vertex): 레이블(Label: :인간, :도깨비) + 고유 식별자(id) + 속성(Properties)
+1. Node (Vertex): 레이블(Label: :인간, :혈귀) + 고유 식별자(id) + 속성(Properties)
 2. Edge (Relationship): 방향성(start_id -> end_id) + 단일 관계 유형(Type: 24종) + 속성(Properties)
 3. Property (Key-Value Map): 정점/간선에 부가되는 상세 메타데이터 (에피소드, 전투/지원 속성, 임베딩 등)
 """
@@ -35,12 +35,12 @@ VALID_NODES: Dict[str, Dict[str, str]] = {
     "N10": {"label": "인간", "name": "우부야시키 카가야"},
     "N11": {"label": "인간", "name": "코쵸우 시노부"},
     "N12": {"label": "인간", "name": "시나즈가와 사네미"},
-    "N13": {"label": "도깨비", "name": "키부츠지 무잔"},
-    "N14": {"label": "도깨비", "name": "스사마루"},
-    "N15": {"label": "도깨비", "name": "야하바"},
-    "N16": {"label": "도깨비", "name": "쿄우가이"},
-    "N17": {"label": "도깨비", "name": "루이"},
-    "N18": {"label": "도깨비", "name": "엔무"},
+    "N13": {"label": "혈귀", "name": "키부츠지 무잔"},
+    "N14": {"label": "혈귀", "name": "스사마루"},
+    "N15": {"label": "혈귀", "name": "야하바"},
+    "N16": {"label": "혈귀", "name": "쿄우가이"},
+    "N17": {"label": "혈귀", "name": "루이"},
+    "N18": {"label": "혈귀", "name": "엔무"},
 }
 
 # 24개 표준 관계 유형 (config.RELATIONSHIP_TYPES와 동기화)
@@ -78,7 +78,7 @@ NAME_TO_ID: Dict[str, str] = {v["name"]: k for k, v in VALID_NODES.items()}
 class LPGNode(BaseModel):
     """
     LPG 정점(Node/Vertex) 모델
-    - label: 노드 레이블 (:인간 또는 :도깨비)
+    - label: 노드 레이블 (:인간 또는 :혈귀)
     - id: 고유 식별자 (예: N0, N1)
     - name: 표준 한국어 인명
     - properties: 임베딩 및 메타데이터를 포함하는 Key-Value 속성 맵

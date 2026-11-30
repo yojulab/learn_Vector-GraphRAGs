@@ -223,7 +223,7 @@ def run_test_3_schema_integrity() -> Dict[str, Any]:
         nodes = kg.get("nodes", [])
         relationships = kg.get("relationships", [])
 
-        # 1. 노드 라벨 검증 (인간, 도깨비)
+        # 1. 노드 라벨 검증 (인간, 혈귀)
         valid_labels = set(config.NODE_LABELS)
         invalid_nodes = [n for n in nodes if n.get("label") not in valid_labels]
         assert len(invalid_nodes) == 0, f"유효하지 않은 노드 라벨 발견: {invalid_nodes[:3]}"

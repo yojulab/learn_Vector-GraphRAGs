@@ -36,7 +36,7 @@ EXAMPLES = [
     },
     {
         "user_input": "카마도 탄지로와 루이가 싸운 에피소드는?",
-        "cypher": "MATCH (a:인간 {name: '카마도 탄지로'})-[r:FIGHTS|BATTLES]-(b:도깨비 {name: '루이'}) RETURN a.name, type(r) as rel_type, b.name, r.episode_number as ep, r.context as context, r.outcome as outcome"
+        "cypher": "MATCH (a:인간 {name: '카마도 탄지로'})-[r:FIGHTS|BATTLES]-(b:혈귀 {name: '루이'}) RETURN a.name, type(r) as rel_type, b.name, r.episode_number as ep, r.context as context, r.outcome as outcome"
     }
 ]
 

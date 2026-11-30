@@ -11,7 +11,7 @@ import config  # noqa: E402  # loads .env.local centrally
 
 import numpy as np
 
-vocab = ['탄지로', '네즈코', '물의호흡', '도깨비']
+vocab = ['탄지로', '네즈코', '물의호흡', '혈귀']
 one_hot = np.eye(len(vocab))
 print('One-Hot Matrix:\n', one_hot)
 print('내적 (탄지로 vs 네즈코):', np.dot(one_hot[0], one_hot[1]))

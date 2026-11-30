@@ -2,7 +2,7 @@
 [LPG Step 2-B] 프로덕션급 LPG 표준 지식그래프 추출 및 무결성 정규화
 (src/01_lpg_builder/4_extract_lpg_production.py)
 
-- 19개 표준 마스터 노드(인간 13, 도깨비 6) 및 24개 표준 관계 동사 완전 바인딩
+- 19개 표준 마스터 노드(인간 13, 혈귀 6) 및 24개 표준 관계 동사 완전 바인딩
 - 간선(Edge) 속성(Properties) 풍부화:
   - 공통: episode_number, season, episode, context, description
   - 전투/공격: outcome, action, technique, enemy

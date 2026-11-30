@@ -53,10 +53,10 @@ def test_basic_opencypher():
             cur.execute("""
             SELECT e.id, e.name, e.label
             FROM demon_slayer_node_embeddings e
-            WHERE e.label = '도깨비';
+            WHERE e.label = '혈귀';
             """)
             demons = cur.fetchall()
-            print(f"  👹 PostgreSQL 관계형 테이블에 저장된 도깨비 목록 ({len(demons)}명):")
+            print(f"  👹 PostgreSQL 관계형 테이블에 저장된 혈귀 목록 ({len(demons)}명):")
             for d in demons:
                 print(f"     - [{d[0]}] {d[1]}")
 

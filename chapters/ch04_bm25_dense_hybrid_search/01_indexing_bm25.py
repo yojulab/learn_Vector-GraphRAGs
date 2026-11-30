@@ -14,7 +14,7 @@ from rank_bm25 import BM25Okapi
 corpus = [
     '카마도 탄지로는 물의 호흡을 사용한다.',
     '우로코다키 사콘지는 탄지로의 스승이다.',
-    '키부츠지 무잔은 도깨비의 시조다.',
+    '키부츠지 무잔은 혈귀의 시조다.',
 ]
 tokenized = [doc.split() for doc in corpus]
 bm25 = BM25Okapi(tokenized)

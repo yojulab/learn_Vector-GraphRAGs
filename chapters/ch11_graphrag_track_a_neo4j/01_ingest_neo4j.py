@@ -82,7 +82,7 @@ class Neo4jCreateWriter(KGWriter):
     def _create_vector_indexes(self) -> None:
         """노드 및 관계 벡터 인덱스 생성"""
         # 노드 벡터 인덱스 (각 라벨마다 별도 인덱스 생성)
-        entity_labels = ["인간", "도깨비"]
+        entity_labels = ["인간", "혈귀"]
         for label in entity_labels:
             try:
                 index_name = f"entity_embeddings_{label}"

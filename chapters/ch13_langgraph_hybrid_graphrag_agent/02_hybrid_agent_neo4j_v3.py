@@ -120,7 +120,7 @@ embedder = OpenAIEmbedder(embedder_client, config.EMBEDDING_MODEL)
 SCHEMA_NODES = """
 ## 노드 타입 (Node Types):
 - 인간: {id: STRING, name: STRING, embedding: LIST[FLOAT]}
-- 도깨비: {id: STRING, name: STRING, embedding: LIST[FLOAT]}
+- 혈귀: {id: STRING, name: STRING, embedding: LIST[FLOAT]}
 """
 
 SCHEMA_RELATIONSHIPS = """
@@ -139,18 +139,18 @@ RELATIONSHIP_TYPES = {
 
 SCHEMA_PATTERNS = """
 ## 주요 관계 패턴 (Relationship Patterns):
-(:인간)-[:FIGHTS|BATTLES|DEFEATS]->(:도깨비)
+(:인간)-[:FIGHTS|BATTLES|DEFEATS]->(:혈귀)
 (:인간)-[:PROTECTS|SAVES|DEFENDS]->(:인간)
 (:인간)-[:TRAINS|TRAINS_WITH]->(:인간)
 (:인간)-[:SIBLING_OF|FAMILY_OF|ALLY_OF]->(:인간)
-(:도깨비)-[:ATTACKS]->(:인간)
+(:혈귀)-[:ATTACKS]->(:인간)
 """
 
 MAIN_CHARACTERS = """
 ## 주요 캐릭터:
 **인간**: 카마도 탄지로, 카마도 네즈코, 토미오카 기유, 우로코다키 사콘지, 
          아가츠마 젠이츠, 하시비라 이노스케, 렌고쿠 쿄쥬로, 코쵸우 시노부
-**도깨비**: 키부츠지 무잔, 루이, 엔무, 쿄우가이
+**혈귀**: 키부츠지 무잔, 루이, 엔무, 쿄우가이
 """
 
 # 전체 스키마 조합
@@ -297,7 +297,7 @@ EXAMPLES_BATTLES = [
         "category": "특정 전투",
         "user_input": "카마도 탄지로가 루이와 싸운 에피소드는?",
         "cypher": """
-MATCH (a:인간 {name: '카마도 탄지로'})-[r:FIGHTS|BATTLES]-(b:도깨비 {name: '루이'})
+MATCH (a:인간 {name: '카마도 탄지로'})-[r:FIGHTS|BATTLES]-(b:혈귀 {name: '루이'})
 RETURN a { .* , embedding: NULL } as a, 
        r { .* , embedding: NULL } as r, 
        b { .* , embedding: NULL } as b,
@@ -311,7 +311,7 @@ ORDER BY r.season, r.episode
         "category": "모든 전투",
         "user_input": "카마도 탄지로의 모든 전투 기록을 보여줘",
         "cypher": """
-MATCH (a:인간 {name: '카마도 탄지로'})-[r:FIGHTS|BATTLES|DEFEATS]-(b:도깨비)
+MATCH (a:인간 {name: '카마도 탄지로'})-[r:FIGHTS|BATTLES|DEFEATS]-(b:혈귀)
 RETURN a { .* , embedding: NULL } as a, 
        r { .* , embedding: NULL } as r, 
        b { .* , embedding: NULL } as b,
@@ -348,7 +348,7 @@ CYPHER_RULES = """
 ## Cypher 작성 규칙:
 
 1. **속성 접근**: 단일 중괄호 사용 {name: 'value'}
-2. **레이블 지정**: :인간, :도깨비
+2. **레이블 지정**: :인간, :혈귀
 3. **이름 매칭**: {name: '캐릭터명'} 형식
 4. **관계 타입**: 영문 대문자 (FIGHTS, PROTECTS 등)
 5. **정렬**: 항상 season, episode 순서로 ORDER BY
@@ -494,7 +494,7 @@ class CypherValidator:
         """스키마 정합성 검증"""
         # 유효한 라벨 확인
         labels = re.findall(r':(\w+)', query)
-        valid_labels = {'인간', '도깨비'}
+        valid_labels = {'인간', '혈귀'}
         for label in labels:
             if label not in valid_labels:
                 return False, f"잘못된 라벨: {label}"
@@ -735,7 +735,7 @@ class HybridRetriever:
             print(f"  ⏱️  Query embedding generated in {elapsed:.2f}s")
             
             # 2. 각 레이블별 벡터 인덱스 쿼리 (2_ingest_data_v2.py에서 생성한 인덱스 구조와 일치)
-            entity_labels = ["인간", "도깨비"]
+            entity_labels = ["인간", "혈귀"]
             all_seed_nodes = []
             
             with self.driver.session(database=config.NEO4J_DATABASE) as session:

@@ -1,5 +1,5 @@
 {"id": "q_01", "type": "factual", "question": "카마도 탄지로가 사용하는 초기 호흡 기술은 무엇인가요?", "expected_route": "vector", "ground_truth": "물의 호흡", "source_hint": "episode_1"}
-{"id": "q_02", "type": "filtered", "question": "1화에서 5화 사이에 등장하는 도깨비 사냥꾼 선별 시험 장소는 어디인가요?", "expected_route": "vector", "ground_truth": "후지카사네산", "source_hint": "episode_4"}
+{"id": "q_02", "type": "filtered", "question": "1화에서 5화 사이에 등장하는 혈귀 사냥꾼 선별 시험 장소는 어디인가요?", "expected_route": "vector", "ground_truth": "후지카사네산", "source_hint": "episode_4"}
 {"id": "q_03", "type": "multihop", "question": "탄지로를 훈련시킨 스승 우로코다키 사콘지의 또 다른 제자 중 탄지로를 도운 인물은 누구인가요?", "expected_route": "graph", "ground_truth": "사비토와 마코모", "source_hint": "TRAINS->KNOWS"}
 {"id": "q_04", "type": "aggregation", "question": "전체 에피소드에서 탄지로와 가장 많은 FIGHTS 또는 BATTLES 관계를 맺은 대상은 몇 명인가요?", "expected_route": "graph", "ground_truth": "그래프 집계 결과 기준 다수", "source_hint": "COUNT(rel)"}
 {"id": "q_05", "type": "unanswerable", "question": "카마도 탄지로의 2026년 현대 서울 방문 일정을 알려주세요.", "expected_route": "abstain", "ground_truth": "제공된 데이터셋에 해당 정보가 없습니다.", "source_hint": "N/A"}

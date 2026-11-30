@@ -102,7 +102,7 @@ RELATIONSHIP_TYPES = [
 ]
 NODE_LABELS = [
     lbl.strip()
-    for lbl in os.getenv("NODE_LABELS", "인간,도깨비,기술,장소,사건").split(",")
+    for lbl in os.getenv("NODE_LABELS", "인간,혈귀,기술,장소,사건").split(",")
     if lbl.strip()
 ]
 

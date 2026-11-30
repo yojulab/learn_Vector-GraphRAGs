@@ -1,4 +1,4 @@
-"""Ch.02 시각화: 3D 의미 벡터 공간(인간 vs 도깨비 군집) Plotly 인터랙티브 산점도."""
+"""Ch.02 시각화: 3D 의미 벡터 공간(인간 vs 혈귀 군집) Plotly 인터랙티브 산점도."""
 
 from __future__ import annotations
 
@@ -23,9 +23,9 @@ def main() -> Path:
         ("토미오카 기유", "인간", [0.88, 0.90, 0.08, 0.04]),
         ("우로코다키 사콘지", "인간", [0.80, 0.88, 0.10, 0.06]),
         ("사비토", "인간", [0.83, 0.81, 0.12, 0.09]),
-        ("키부츠지 무잔", "도깨비", [0.10, 0.05, 0.96, 0.92]),
-        ("루이", "도깨비", [0.18, 0.12, 0.88, 0.84]),
-        ("쿄우가이", "도깨비", [0.22, 0.15, 0.82, 0.79]),
+        ("키부츠지 무잔", "혈귀", [0.10, 0.05, 0.96, 0.92]),
+        ("루이", "혈귀", [0.18, 0.12, 0.88, 0.84]),
+        ("쿄우가이", "혈귀", [0.22, 0.15, 0.82, 0.79]),
     ]
     vecs = np.array([e[2] for e in entities])
     coords = PCA(n_components=3).fit_transform(vecs)
@@ -34,7 +34,7 @@ def main() -> Path:
     visualizer.render_cli_table("Ch.02 3D PCA Vector Coordinates", ["Entity", "Group", "PCA (x, y, z)"], rows)
 
     fig = go.Figure()
-    for grp, color in [("인간", "#38bdf8"), ("인간/혈귀", "#a78bfa"), ("도깨비", "#f87171")]:
+    for grp, color in [("인간", "#38bdf8"), ("인간/혈귀", "#a78bfa"), ("혈귀", "#f87171")]:
         idx = [i for i, e in enumerate(entities) if e[1] == grp]
         fig.add_trace(go.Scatter3d(
             x=coords[idx, 0], y=coords[idx, 1], z=coords[idx, 2],
@@ -42,7 +42,7 @@ def main() -> Path:
             text=[entities[i][0] for i in idx], textposition="top center",
             marker=dict(size=9, color=color),
         ))
-    fig.update_layout(title="Ch.02 3D 의미 벡터 공간 (인간 vs 도깨비 군집)", template="plotly_dark")
+    fig.update_layout(title="Ch.02 3D 의미 벡터 공간 (인간 vs 혈귀 군집)", template="plotly_dark")
     out = visualizer.save_plotly_fig("ch02_3d_vector_space.html", fig)
     visualizer.render_cli_panel("HTML Saved", str(out))
     return out

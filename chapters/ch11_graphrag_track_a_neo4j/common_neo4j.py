@@ -82,7 +82,7 @@ class Neo4jEmbedder:
 SCHEMA_NODES = """
 ## 노드 타입 (Node Labels):
 - :인간 {id: STRING, name: STRING, embedding: LIST[FLOAT]}
-- :도깨비 {id: STRING, name: STRING, embedding: LIST[FLOAT]}
+- :혈귀 {id: STRING, name: STRING, embedding: LIST[FLOAT]}
 """
 
 SCHEMA_RELATIONSHIPS = f"""
