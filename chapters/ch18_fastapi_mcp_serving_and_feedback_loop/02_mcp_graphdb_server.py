@@ -41,6 +41,21 @@ def assert_read_only(query: str) -> None:
             raise PermissionError(f"[Read-Only Guardrail] 쿼리 변형 구문이 감지되어 실행이 차단되었습니다: {pattern}")
 
 
+def _resolve_age_embedding_tables(cur) -> tuple[str, str]:
+    """Resolve active Apache AGE node/relationship embedding table names."""
+    prefix = config.AGE_GRAPH_NAME
+    candidates = [
+        (f"{prefix}_node_embeddings", f"{prefix}_rel_embeddings"),
+        ("node_embeddings", "relationship_embeddings"),
+    ]
+    for node_tbl, rel_tbl in candidates:
+        cur.execute("SELECT to_regclass(%s), to_regclass(%s);", (node_tbl, rel_tbl))
+        row = cur.fetchone()
+        if row and row[0] and row[1]:
+            return node_tbl, rel_tbl
+    return f"{prefix}_node_embeddings", f"{prefix}_rel_embeddings"
+
+
 def clean_agtype(val: Any) -> Any:
     """Apache AGE agtype 결과 정제"""
     if val is None:
@@ -109,10 +124,11 @@ def check_all_dbs_status() -> str:
         age_rels = int(cur.fetchone()[0])
 
         # 관계형 벡터 테이블 카운트
-        cur.execute("SELECT count(*) FROM node_embeddings;")
+        node_tbl, rel_tbl = _resolve_age_embedding_tables(cur)
+        cur.execute(f"SELECT count(*) FROM {node_tbl};")
         node_tbl_cnt = cur.fetchone()[0]
 
-        cur.execute("SELECT count(*) FROM relationship_embeddings;")
+        cur.execute(f"SELECT count(*) FROM {rel_tbl};")
         rel_tbl_cnt = cur.fetchone()[0]
 
         cur.close()
@@ -130,28 +146,36 @@ def check_all_dbs_status() -> str:
     except Exception as e:
         report["databases"]["postgres_apache_age"] = {"status": "UNHEALTHY", "error": str(e)}
 
-    # 3. MongoDB 진단
-    try:
-        mongo_client = pymongo.MongoClient(
-            host=config.MONGO_HOST,
-            port=config.MONGO_PORT,
-            username=config.MONGO_USER,
-            password=config.MONGO_PASSWORD,
-            serverSelectionTimeoutMS=2000
-        )
-        db = mongo_client[config.MONGO_DB]
-        collections = db.list_collection_names()
-        coll_counts = {c: db[c].count_documents({}) for c in collections}
-        mongo_client.close()
-
+    # 3. MongoDB 진단 (선택 프로파일)
+    mongo_host = getattr(config, "MONGO_HOST", "")
+    if not mongo_host:
         report["databases"]["mongodb"] = {
-            "status": "HEALTHY",
-            "database_name": config.MONGO_DB,
-            "collections_count": len(collections),
-            "collections": coll_counts
+            "status": "SKIPPED",
+            "reason": "MongoDB not configured in active profile",
         }
-    except Exception as e:
-        report["databases"]["mongodb"] = {"status": "UNHEALTHY", "error": str(e)}
+    else:
+        try:
+            mongo_client = pymongo.MongoClient(
+                host=mongo_host,
+                port=getattr(config, "MONGO_PORT", 27017),
+                username=getattr(config, "MONGO_USER", ""),
+                password=getattr(config, "MONGO_PASSWORD", ""),
+                serverSelectionTimeoutMS=2000
+            )
+            mongo_db_name = getattr(config, "MONGO_DB", config.POSTGRES_DB)
+            db = mongo_client[mongo_db_name]
+            collections = db.list_collection_names()
+            coll_counts = {c: db[c].count_documents({}) for c in collections}
+            mongo_client.close()
+
+            report["databases"]["mongodb"] = {
+                "status": "HEALTHY",
+                "database_name": mongo_db_name,
+                "collections_count": len(collections),
+                "collections": coll_counts
+            }
+        except Exception as e:
+            report["databases"]["mongodb"] = {"status": "UNHEALTHY", "error": str(e)}
 
     return json.dumps(report, ensure_ascii=False, indent=2)
 
@@ -258,10 +282,11 @@ def inspect_apache_age_graph() -> str:
         vertex_labels = {clean_agtype(r[0])[0] if isinstance(clean_agtype(r[0]), list) else str(clean_agtype(r[0])): int(r[1]) for r in cur.fetchall()}
 
         # 2. 관계형 벡터 테이블 정보
-        cur.execute("SELECT count(*) FROM node_embeddings;")
+        node_tbl, rel_tbl = _resolve_age_embedding_tables(cur)
+        cur.execute(f"SELECT count(*) FROM {node_tbl};")
         node_embed_count = cur.fetchone()[0]
 
-        cur.execute("SELECT count(*) FROM relationship_embeddings;")
+        cur.execute(f"SELECT count(*) FROM {rel_tbl};")
         rel_embed_count = cur.fetchone()[0]
 
         # 3. 코사인 유사도 함수 확인
@@ -364,14 +389,22 @@ def inspect_mongodb_status() -> str:
     Returns:
         JSON 문자열 형태의 MongoDB 컬렉션 통계
     """
+    mongo_host = getattr(config, "MONGO_HOST", "")
+    if not mongo_host:
+        return json.dumps(
+            {"status": "SKIPPED", "reason": "MongoDB not configured in active profile"},
+            ensure_ascii=False,
+            indent=2,
+        )
     mongo_client = pymongo.MongoClient(
-        host=config.MONGO_HOST,
-        port=config.MONGO_PORT,
-        username=config.MONGO_USER,
-        password=config.MONGO_PASSWORD,
+        host=mongo_host,
+        port=getattr(config, "MONGO_PORT", 27017),
+        username=getattr(config, "MONGO_USER", ""),
+        password=getattr(config, "MONGO_PASSWORD", ""),
         serverSelectionTimeoutMS=2000
     )
-    db = mongo_client[config.MONGO_DB]
+    mongo_db_name = getattr(config, "MONGO_DB", config.POSTGRES_DB)
+    db = mongo_client[mongo_db_name]
     collections = db.list_collection_names()
     details = {}
     for c in collections:
@@ -382,7 +415,7 @@ def inspect_mongodb_status() -> str:
     mongo_client.close()
 
     result = {
-        "database": config.MONGO_DB,
+        "database": mongo_db_name,
         "collections_count": len(collections),
         "collections": details
     }
