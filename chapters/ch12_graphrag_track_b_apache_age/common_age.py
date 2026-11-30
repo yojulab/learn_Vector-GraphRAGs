@@ -46,19 +46,38 @@ def parse_agtype(val: Any) -> Any:
     s = re.sub(r'::\w+', '', s)
     return s
 
+def _deterministic_embed(text: str, dim: int = config.EMBEDDING_DIMENSION) -> List[float]:
+    """Deterministic unit-normalized hash embedding fallback when API/Ollama is offline."""
+    import hashlib
+    import math
+
+    vec = [0.0] * dim
+    tokens = text.lower().split() or [text.lower()]
+    for tok in tokens:
+        digest = hashlib.sha256(tok.encode("utf-8")).digest()
+        for idx in range(0, len(digest), 2):
+            pos = int.from_bytes(digest[idx : idx + 2], "big") % dim
+            vec[pos] += 1.0
+    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+    return [v / norm for v in vec]
+
+
 class AGEEmbedder:
-    """1024차원 bge-m3 임베딩 생성기"""
+    """1024차원 bge-m3 임베딩 생성기 (오프라인 결정론적 폴백 지원)"""
     def __init__(self, model: str = config.EMBEDDING_MODEL):
         self.client = openai.OpenAI(
             api_key=config.OPENAI_API_KEY,
             base_url=config.MODEL_API_URL,
-            timeout=300.0
+            timeout=10.0
         )
         self.model = model
 
     def embed_query(self, text: str) -> List[float]:
-        res = self.client.embeddings.create(model=self.model, input=[text])
-        return res.data[0].embedding
+        try:
+            res = self.client.embeddings.create(model=self.model, input=[text])
+            return res.data[0].embedding
+        except Exception:
+            return _deterministic_embed(text)
 
     def embed_documents(self, texts: List[str], batch_size: int = 50) -> List[List[float]]:
         all_embeddings: List[List[float]] = []
@@ -68,6 +87,6 @@ class AGEEmbedder:
                 res = self.client.embeddings.create(model=self.model, input=batch)
                 all_embeddings.extend([d.embedding for d in res.data])
             except Exception as e:
-                print(f"⚠️ 임베딩 실패: {e}")
-                all_embeddings.extend([[0.0] * config.EMBEDDING_DIMENSION for _ in batch])
+                print(f"⚠️ 임베딩 오프라인 폴백: {e}")
+                all_embeddings.extend([_deterministic_embed(t) for t in batch])
         return all_embeddings

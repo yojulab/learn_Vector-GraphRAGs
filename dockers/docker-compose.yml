@@ -4,7 +4,6 @@ services:
   # ============================================================
   db_postgres:
     image: apache/age:${AGE_IMAGE_TAG:-latest}
-    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_db_postgres
     profiles:
       - core
       - obs
@@ -20,16 +19,15 @@ services:
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-db_graphrag_agent}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   # ============================================================
   # Track A: Neo4j 5 + APOC (Ch.11, Ch.13)
   # ============================================================
   db_neo4j:
     image: neo4j:5
-    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_db_neo4j
     profiles:
       - neo4j
       - all
@@ -41,14 +39,13 @@ services:
       test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 15
 
   # ============================================================
   # Observability: LangFuse (Ch.17)
   # ============================================================
   langfuse:
     image: ghcr.io/langfuse/langfuse:${LANGFUSE_IMAGE_TAG:-2}
-    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_langfuse
     profiles:
       - obs
       - all
@@ -83,7 +80,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.ollama
-    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_ai_ollama
     profiles:
       - ollama
       - all
@@ -100,7 +96,7 @@ services:
 
   # ============================================================
   # Application Container: git clone & internal container-pack communication
-  # (볼륨 및 외부 포트 없이 컨테이너 팩 내부 네트워크로 통신)
+  # (독립 실행 가능 · 볼륨 및 외부 포트 없이 내부 네트워크로 소통)
   # ============================================================
   app:
     build:
@@ -109,7 +105,6 @@ services:
       args:
         REPO_URL: https://github.com/yojulab/learn_Vector-GraphRAGs.git
         GIT_BRANCH: develop
-    container_name: ${PROJECT_NAME:-learn_vector_graphrags}_app
     profiles:
       - app
       - all
@@ -117,8 +112,3 @@ services:
       - .env.docker
     stdin_open: true
     tty: true
-
-networks:
-  default:
-    name: ${DOCKER_PACK_NETWORK:-dockers_default}
-    external: true

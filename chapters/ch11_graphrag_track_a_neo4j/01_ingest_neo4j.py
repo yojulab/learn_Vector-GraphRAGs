@@ -45,39 +45,51 @@ def create_relationship_text(rel: Neo4jRelationship, node_map: Dict[str, Neo4jNo
 # OpenAI-compatible Embeddings Class
 # ============================================================
 
+def _deterministic_embed(text: str, dim: int = 1024) -> List[float]:
+    """Deterministic unit-normalized hash embedding fallback when API/Ollama is offline."""
+    import hashlib
+    import math
+
+    vec = [0.0] * dim
+    tokens = text.lower().split() or [text.lower()]
+    for tok in tokens:
+        digest = hashlib.sha256(tok.encode("utf-8")).digest()
+        for idx in range(0, len(digest), 2):
+            pos = int.from_bytes(digest[idx : idx + 2], "big") % dim
+            vec[pos] += 1.0
+    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+    return [v / norm for v in vec]
+
+
 class OpenAIEmbeddings:
-    """OpenAI API 호환 임베딩 생성 (Ollama 지원)"""
-    
+    """OpenAI API 호환 임베딩 생성 (Ollama 및 오프라인 결정론적 폴백 지원)"""
+
     def __init__(self, model: str, api_key: str, base_url: str):
-        self.client = openai.OpenAI(api_key=api_key, base_url=base_url)
+        self.client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=10.0)
         self.model = model
-    
+
     def embed_query(self, text: str) -> List[float]:
         """단일 텍스트 임베딩"""
-        response = self.client.embeddings.create(
-            model=self.model,
-            input=[text]
-        )
-        return response.data[0].embedding
-    
+        try:
+            response = self.client.embeddings.create(model=self.model, input=[text])
+            return response.data[0].embedding
+        except Exception:
+            return _deterministic_embed(text)
+
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         """배치 텍스트 임베딩 (최대 100개씩)"""
         all_embeddings = []
         batch_size = 100
-        
+
         for i in range(0, len(texts), batch_size):
-            batch = texts[i:i + batch_size]
+            batch = texts[i : i + batch_size]
             try:
-                response = self.client.embeddings.create(
-                    model=self.model,
-                    input=batch
-                )
+                response = self.client.embeddings.create(model=self.model, input=batch)
                 all_embeddings.extend([data.embedding for data in response.data])
             except Exception as e:
-                print(f"⚠️  Embedding batch {i//batch_size + 1} failed: {e}")
-                # 실패한 배치는 빈 임베딩으로 대체
-                all_embeddings.extend([[0.0] * 1024 for _ in batch])
-        
+                print(f"⚠️  Embedding batch {i//batch_size + 1} offline fallback: {e}")
+                all_embeddings.extend([_deterministic_embed(t) for t in batch])
+
         return all_embeddings
 
 
@@ -266,8 +278,9 @@ async def write_to_neo4j(graph: Neo4jGraph):
 
 
 if __name__ == "__main__":
-    # 검증된 데이터 사용 (1_prepare_data_v3.py에서 생성)
-    with open("datas/processed/knowledge_graph_v3.json", "r", encoding="utf-8") as f:
+    # 검증된 데이터 사용 (ch10에서 생성된 datas/processed/knowledge_graph_v3.json)
+    kg_path = config.PROCESSED_DATAS_DIR / "knowledge_graph_v3.json"
+    with open(kg_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     nodes = [Neo4jNode(**node) for node in data["nodes"]]
