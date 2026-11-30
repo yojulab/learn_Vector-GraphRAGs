@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Ch.09 VectorRAG v1 vs v2 비교 패널</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
+    h1 { color: #38bdf8; margin-bottom: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
+    th { background: #0f172a; color: #7dd3fc; }
+    .ok { color: #4ade80; font-weight: 700; }
+    .warn { color: #fbbf24; font-weight: 700; }
+    .bad { color: #f87171; font-weight: 700; }
+    .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Ch.09 VectorRAG v1 vs v2 비교 패널</h1>
+  
+    <div class="card"><h3>질의: 1화 탄지로</h3>
+      <table><tr><th>버전</th><th>응답 결과</th></tr>
+      <tr><td><b>v1 Baseline</b></td><td>[v1 Baseline] A Forged Bond: Giyu and Shinobu arrive at Mt. Natagumo and split up. Tanjiro&#x27;s and Inosuke&#x27;s blades are unable to cut Father&#x27;s skin; he eventually flings Tanjiro away, leaving Inosuke to face him</td></tr>
+      <tr><td><b>v2 Metadata+CRAG</b></td><td class="ok">[v2 CRAG] (Cruelty) iyu Tomioka, appears to kill Nezuko, but Tanjiro attempts to defend her. Surprised to see Nezuko resist her demonic urges and impressed by Tanjiro&#x27;s potential, he decides to spare </td></tr></table>
+    </div>
+</body>
+</html>

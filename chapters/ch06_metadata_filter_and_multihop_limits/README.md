@@ -14,8 +14,10 @@
 - 주요 실습 파일: `01_indexing_with_metadata.py ~ 03_multihop_failure_analysis.py`
 - 실행 전 루트 `.env` 또는 `dockers/.env.docker` 설정을 확인하세요.
 
-## 4. 검증 결과 (Verify)
-- 각 Python 스크립트 또는 노트북 셀을 순서대로 실행하여 정상 동작 및 출력을 확인합니다.
+## 4. 검증 결과 및 시각화 (Verify & Visualization)
+- **데모 데이터 준비:** `datas/raw/documents_meta.csv & datas/eval/queries_multihop.csv (기본 포함)`
+- **시각화 실행:** `python chapters/ch06_metadata_filter_and_multihop_limits/04_visualize_demo.py`
+- **산출물 파일:** [ch06_multihop_gap.html](../../datas/viz/ch06_multihop_gap.html) · [GitHub Live Preview](https://htmlpreview.github.io/?https://github.com/yojulab/learn_Vector-GraphRAGs/blob/develop/datas/viz/ch06_multihop_gap.html)
 
 ## 5. 실무 팁 (Production Tip)
 - 16GB RAM 환경에서는 `dockers/run.sh --profile ...`로 필요한 DB 컨테이너만 선택 기동해 리소스를 절약하세요.

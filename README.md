@@ -55,8 +55,10 @@ python chapters/ch01_env_and_rag_architecture/02_healthcheck_stack.py
 
 ---
 
-## 4. 문서 및 설계 가이드 (`docs/`)
+## 4. 문서, 데이터 및 시각화 가이드 (`docs/`, `datas/`)
 
+- [datas/README.md](datas/README.md) — 챕터별 데모 데이터 구성 및 적재 명령어
+- [datas/viz/README.md](datas/viz/README.md) — **Ch.01 ~ Ch.18 인터랙티브 시각화 결과 갤러리 (GitHub Live Preview)**
 - [PRD.md](docs/PRD.md) — 과정 및 도서 기획 요구사항 정의서
 - [CURRICULUM.md](docs/CURRICULUM.md) — 5일(40h) / 3일(24h) 강의 시수표
 - [BOOK_STYLE_GUIDE.md](docs/BOOK_STYLE_GUIDE.md) — 출판 전환용 5단 집필 템플릿

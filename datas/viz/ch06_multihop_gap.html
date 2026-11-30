@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Ch.06 1-Hop vs 2-Hop 멀티홉 검색 단절</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
+    h1 { color: #38bdf8; margin-bottom: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
+    th { background: #0f172a; color: #7dd3fc; }
+    .ok { color: #4ade80; font-weight: 700; }
+    .warn { color: #fbbf24; font-weight: 700; }
+    .bad { color: #f87171; font-weight: 700; }
+    .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Ch.06 1-Hop vs 2-Hop 멀티홉 검색 단절</h1>
+  
+  <div class="card">
+    <p>단일 벡터 유사도 검색으로는 2-Hop 연결 문서를 놓치는 구조를 시각화합니다.</p>
+    <pre class="mermaid">flowchart LR
+  Q[&quot;질의: 저자 김민수이 쓴 문서의 카테고리와 동일...&quot;] --&gt; H1[&quot;1-Hop: D1=1;D11=1;D21=1&quot;]
+  H1 -. &quot;단일 벡터 검색 단절 (Graph 탐색 필요)&quot; .-&gt; H2[&quot;2-Hop 정답: D1=1;D8=1;D12=1&quot;]
+  style H2 fill:#7f1d1d,stroke:#f87171</pre>
+  </div>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+  </script>
+
+</body>
+</html>
