@@ -9,20 +9,17 @@ services:
       - core
       - obs
       - all
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     command: ["postgres", "-c", "shared_preload_libraries=age"]
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-admin}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-admin123}
-      - POSTGRES_DB=${POSTGRES_DB:-db_vector_graphrag}
+      - POSTGRES_DB=${POSTGRES_DB:-db_graphrag_agent}
       - LANGFUSE_DB_NAME=${LANGFUSE_DB_NAME:-db_langfuse}
       - TZ=Asia/Seoul
     volumes:
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
-      - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-db_vector_graphrag}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-db_graphrag_agent}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -36,15 +33,10 @@ services:
     profiles:
       - neo4j
       - all
-    ports:
-      - "7474:7474"
-      - "7687:7687"
     environment:
       - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-admin123}
       - NEO4J_PLUGINS=["apoc"]
       - NEO4J_dbms_security_procedures_unrestricted=apoc.*
-    volumes:
-      - neo4j_data:/data
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
       interval: 10s
@@ -60,8 +52,6 @@ services:
     profiles:
       - obs
       - all
-    ports:
-      - "${LANGFUSE_PORT:-3000}:3000"
     environment:
       - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@db_postgres:5432/${LANGFUSE_DB_NAME:-db_langfuse}
       - NEXTAUTH_SECRET=${LANGFUSE_NEXTAUTH_SECRET:-7f884a1e94b29bb88a2e1d7cf9d2c2d431c172428dfabf192b0058b8772a8187}
@@ -97,15 +87,11 @@ services:
     profiles:
       - ollama
       - all
-    ports:
-      - "11434:11434"
     environment:
       - LLM_MODEL=${LLM_MODEL:-sam860/exaone-4.0:1.2b-thinking-Q8_0}
       - EMBEDDING_MODEL=${EMBEDDING_MODEL:-bge-m3:567m}
       - OLLAMA_NUM_PARALLEL=${AI_OLLAMA_CPU:-4}
       - OLLAMA_MAX_LOADED_MODELS=1
-    volumes:
-      - ollama_data:/root/.ollama
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:11434/api/tags >/dev/null || exit 1"]
       interval: 15s
@@ -113,29 +99,26 @@ services:
       retries: 10
 
   # ============================================================
-  # Application Container: Python + LangGraph + FastAPI (Ch.18)
+  # Application Container: git clone & internal container-pack communication
+  # (볼륨 및 외부 포트 없이 컨테이너 팩 내부 네트워크로 통신)
   # ============================================================
   app:
     build:
-      context: ..
-      dockerfile: dockers/Dockerfile.app
+      context: .
+      dockerfile: Dockerfile.app
+      args:
+        REPO_URL: https://github.com/yojulab/learn_Vector-GraphRAGs.git
+        GIT_BRANCH: develop
     container_name: ${PROJECT_NAME:-learn_vector_graphrags}_app
     profiles:
       - app
       - all
-    ports:
-      - "8000:8000"
     env_file:
       - .env.docker
-    volumes:
-      - ..:/app
-    depends_on:
-      db_postgres:
-        condition: service_healthy
     stdin_open: true
     tty: true
 
-volumes:
-  pg_data:
-  neo4j_data:
-  ollama_data:
+networks:
+  default:
+    name: ${DOCKER_PACK_NETWORK:-dockers_default}
+    external: true

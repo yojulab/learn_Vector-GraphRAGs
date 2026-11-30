@@ -24,8 +24,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN pip install --no-cache-dir --upgrade pip uv
 
-WORKDIR /app
-COPY pyproject.toml /app/pyproject.toml
-RUN uv pip install --system --no-cache -r pyproject.toml || pip install --no-cache-dir -e .
+ARG REPO_URL=https://github.com/yojulab/learn_Vector-GraphRAGs.git
+ARG GIT_BRANCH=develop
 
-CMD ["uvicorn", "chapters.ch18_fastapi_mcp_serving_and_feedback_loop.01_fastapi_agent_server:app", "--host", "0.0.0.0", "--port", "8000"]
+WORKDIR /apps
+RUN git clone -b "${GIT_BRANCH}" "${REPO_URL}" /apps/learn_Vector-GraphRAGs
+
+WORKDIR /apps/learn_Vector-GraphRAGs
+RUN uv pip install --system --no-cache -r pyproject.toml
+
+ENV PYTHONPATH=/apps/learn_Vector-GraphRAGs
+
+CMD ["tail", "-f", "/dev/null"]
