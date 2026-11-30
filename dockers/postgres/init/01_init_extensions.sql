@@ -1,13 +1,15 @@
--- PostgreSQL 확장 초기화: pgvector + Apache AGE
+-- PostgreSQL 확장 초기화: Apache AGE + (선택) pgvector
 CREATE EXTENSION IF NOT EXISTS age;
 LOAD 'age';
 
 DO $$
 BEGIN
-    CREATE EXTENSION IF NOT EXISTS vector;
-EXCEPTION
-    WHEN undefined_file THEN
-        RAISE NOTICE 'pgvector extension binary is not installed in this image; skipping vector extension.';
+    IF EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'vector') THEN
+        CREATE EXTENSION IF NOT EXISTS vector;
+        RAISE NOTICE 'pgvector extension enabled.';
+    ELSE
+        RAISE NOTICE 'pgvector extension is not bundled in this image; skipping (ch12 float8[] cosine_similarity remains active).';
+    END IF;
 END
 $$;
 

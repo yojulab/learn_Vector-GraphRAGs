@@ -283,8 +283,27 @@ if __name__ == "__main__":
     with open(kg_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    nodes = [Neo4jNode(**node) for node in data["nodes"]]
-    relationships = [Neo4jRelationship(**rel) for rel in data.get("relationships", []) if rel.get("type")]
+    nodes = [
+        Neo4jNode(
+            id=node["id"],
+            label=node["label"],
+            properties={
+                **node.get("properties", {}),
+                **({"name": node["name"]} if "name" in node and "name" not in node.get("properties", {}) else {}),
+            },
+        )
+        for node in data["nodes"]
+    ]
+    relationships = [
+        Neo4jRelationship(
+            start_node_id=rel.get("start_node_id") or rel["start_id"],
+            end_node_id=rel.get("end_node_id") or rel["end_id"],
+            type=rel["type"],
+            properties=rel.get("properties", {}),
+        )
+        for rel in data.get("relationships", [])
+        if rel.get("type")
+    ]
     graph = Neo4jGraph(nodes=nodes, relationships=relationships)
 
     asyncio.run(write_to_neo4j(graph))
