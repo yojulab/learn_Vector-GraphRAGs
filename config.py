@@ -16,6 +16,7 @@ DATAS_DIR = BASE_DIR / "datas"
 RAW_DATAS_DIR = DATAS_DIR / "raw"
 PROCESSED_DATAS_DIR = DATAS_DIR / "processed"
 EVAL_DATAS_DIR = DATAS_DIR / "eval"
+VIZ_DIR = DATAS_DIR / "viz"
 DOCS_DIR = BASE_DIR / "docs"
 CHAPTERS_DIR = BASE_DIR / "chapters"
 
