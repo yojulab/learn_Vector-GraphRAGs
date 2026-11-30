@@ -32,8 +32,14 @@ def chunk_episodes(episodes: list[dict], chunk_size: int = 400, overlap: int = 5
     chunks: list[dict] = []
     for idx, ep in enumerate(episodes, start=1):
         title = ep.get("title", f"Episode {idx}")
-        text = ep.get("summary") or ep.get("content") or ep.get("text") or json.dumps(ep, ensure_ascii=False)
-        ep_num = ep.get("episode_num", idx)
+        text = (
+            ep.get("synopsis")
+            or ep.get("summary")
+            or ep.get("content")
+            or ep.get("text")
+            or json.dumps(ep, ensure_ascii=False)
+        )
+        ep_num = ep.get("episode_num") or ep.get("episode_overall") or idx
         start = 0
         part = 0
         while start < len(text):

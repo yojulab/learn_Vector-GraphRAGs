@@ -26,8 +26,29 @@ def _load_prep():
     return mod
 
 
+BILINGUAL_ALIASES = {
+    "탄지로": "tanjiro kamado",
+    "카마도": "kamado",
+    "네즈코": "nezuko",
+    "기유": "giyu tomioka",
+    "토미오카": "tomioka",
+    "우로코다키": "urokodaki sakonji",
+    "사비토": "sabito",
+    "마코모": "makomo",
+    "무잔": "muzan kibutsuji",
+    "루이": "rui",
+    "물의": "water",
+    "호흡": "breathing",
+    "선별": "final selection",
+}
+
+
 def _tokenize(text: str) -> Counter[str]:
-    return Counter(re.findall(r"[가-힣A-Za-z0-9]+", text.lower()))
+    expanded = text.lower()
+    for ko, en in BILINGUAL_ALIASES.items():
+        if ko in expanded:
+            expanded = f"{expanded} {en}"
+    return Counter(re.findall(r"[가-힣A-Za-z0-9]+", expanded))
 
 
 def _cosine_bow(a: Counter[str], b: Counter[str]) -> float:
