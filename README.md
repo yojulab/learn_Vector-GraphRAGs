@@ -1,6 +1,7 @@
-# 단어 벡터화부터 Dual-Track GraphRAG · 4계층 평가(EDD)까지 (Learn Vector-GraphRAGs)
+# 검색만 하는 AI는 죽었다: 환각을 끝장내는 실전 Vector · GraphRAG
 
-> **단순 Top-K 벡터 검색의 한계를 넘어 — 동일 예제로 VectorRAG(v1~v2) · Neo4j(v3) · PostgreSQL Apache AGE(v4)를 정량 비교하고 프로덕션 서빙까지 완주하는 실전 아키텍처 과정**
+> **사내 문서를 다 줬는데 AI가 거짓말하는 진짜 이유 — 감으로 고치는 RAG 노가다는 끝났다.**  
+> **단순 조각 검색(v1~v2)의 붕괴부터 Neo4j(v3) · PostgreSQL Apache AGE(v4) · 4계층 평가(EDD) · Read-Only MCP 서빙까지 단 하나의 예제로 증명하는 완결편**
 >
 > 🔗 **웹 PPT 바로가기**: [https://yojulab.github.io/learn_Vector-GraphRAGs/](https://yojulab.github.io/learn_Vector-GraphRAGs/)  
 > ([프롤로그 PPT](https://yojulab.github.io/learn_Vector-GraphRAGs/prologue.html) · [메인 강의 PPT](https://yojulab.github.io/learn_Vector-GraphRAGs/lecture.html) · [카툰 에디션 PPT](https://yojulab.github.io/learn_Vector-GraphRAGs/cartoon.html))  

@@ -40,8 +40,8 @@
 
       const hero = h('div', 'abs', el);
       hero.style.cssText = 'left:110px;top:210px;width:1280px';
-      h('div', 'h1', hero, 'VectorRAG에서<br><span class="hl">Dual-Track GraphRAG</span>까지').style.cssText = 'font-size:66px;line-height:1.18';
-      h('div', 'b1', hero, '사전 필요 지식: <b>DevOps · Prompt Engineering · Ontology</b><br>동일 예제로 <b>v1(Naive) → v2(CRAG) → v3(Neo4j) → v4(Apache AGE)</b> 정량 대결').style.cssText = 'margin-top:26px;color:#AEB8D3';
+      h('div', 'h1', hero, '검색만 하는 AI는 죽었다:<br><span class="hl">환각을 끝장내는 실전 GraphRAG</span>').style.cssText = 'font-size:62px;line-height:1.18';
+      h('div', 'b1', hero, '사내 문서를 다 줬는데 AI가 거짓말하는 진짜 이유 — <b>감으로 고치는 RAG 노가다는 끝났다</b><br>동일 예제로 <b>v1(Naive) → v2(CRAG) → v3(Neo4j) · v4(Apache AGE)</b>를 숫자로 증명하는 완결편').style.cssText = 'margin-top:24px;color:#AEB8D3;font-size:26px';
       A(hero, 'up', 0.12, { dur: 0.55 });
 
       const w = win(el, { x: 110, y: 635, w: 1700, h: 280, dark: true, title: 'quickstart.sh — Docker 프로파일 & 단축키' });

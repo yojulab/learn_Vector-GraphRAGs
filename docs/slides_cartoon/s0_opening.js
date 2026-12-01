@@ -28,8 +28,8 @@
 
       const hero = h('div', 'abs', el);
       hero.style.cssText = 'left:100px;top:175px;width:1080px';
-      h('div', 'h1', hero, '카툰으로 배우는<br><span class="hl">Vector · GraphRAG</span> 마스터').style.cssText = 'font-size:60px;line-height:1.18';
-      h('div', 'b1', hero, '사전 필요 지식: <b>DevOps · Prompt Engineering · Ontology</b><br>직장 현장 기술 이슈 대화로 풀어내는 <b>v1 → v2 → v3(Neo4j) · v4(AGE)</b> 실전 대결').style.cssText = 'margin-top:24px;color:#AEB8D3;font-size:25px';
+      h('div', 'h1', hero, '검색만 하는 AI는 죽었다:<br><span class="hl">카툰으로 끝내는 실전 GraphRAG</span>').style.cssText = 'font-size:56px;line-height:1.18';
+      h('div', 'b1', hero, '사내 문서를 줬는데 AI가 거짓말한다? — <b>감으로 고치는 RAG 노가다는 끝났다</b><br>직장 현장 이슈 카툰과 함께 <b>v1~v2 붕괴 → v3(Neo4j) · v4(AGE) · 4계층 EDD</b> 완주').style.cssText = 'margin-top:24px;color:#AEB8D3;font-size:24px';
       A(hero, 'up', 0.12, { dur: 0.55 });
 
       const qrBox = h('div', 'row abs', el);
