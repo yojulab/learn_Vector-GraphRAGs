@@ -16,7 +16,7 @@
 - **학습 목표 1**: 단어·문장 임베딩 원리, 4종 청킹 경계, BM25+Dense RRF 하이브리드 검색을 직접 실행하고 **단일 VectorRAG가 2-Hop 멀티홉·집계 질의에서 무너지는 구조적 한계**를 체감한다.
 - **학습 목표 2**: 동일한 원천 데이터(`datas/raw/`) 위에서 **v1(Baseline) → v2(Metadata+CRAG) → v3(Neo4j GraphRAG) → v4(PostgreSQL Apache AGE)** 4개 아키텍처를 구현하고 트레이드오프를 비교한다.
 - **학습 목표 3**: 5종 Golden Dataset과 **4계층 EDD**(KG 감사 · RAG/Cypher 지표 · Trajectory · Position-Swap Pairwise Judge), LangFuse CI 회귀 게이트, Read-Only MCP 서버로 프로덕션 품질을 통제한다.
-- **사전 필요 지식**: **DevOps** (Docker / Docker Compose) · **Prompt Engineering** · **Ontology** (LPG 노드·관계 모델링)
+- **사전 필요 지식**: **DevOps** (Docker / Docker Compose) · **Prompt Engineering** · **Ontology** (LPG 노드·관계 모델링) · **LangGraph** (StateGraph · 순환 루프)
 
 | Part | 핵심 역할 | 적용 아키텍처 / 버전 | 매핑 챕터 |
 | :--- | :--- | :--- | :--- |

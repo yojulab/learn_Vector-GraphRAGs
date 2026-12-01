@@ -53,7 +53,7 @@
           <tr><td><b>엔터프라이즈 SI</b></td><td>22년 차 대형 SI 프로젝트 리드 (Samsung, SK, LG 등) 및 분산 아키텍처 설계</td></tr>
           <tr><td><b>AI / GraphRAG</b></td><td>점선면 연구소 대표 — VectorRAG · Ontology · Neo4j / Apache AGE 기반 DSS 설계</td></tr>
           <tr><td><b>실전 교육 PM</b></td><td>AI 전문 교육 PM / 누적 <b>7,000시간+</b> 실전 강의 및 기업 AX 컨설팅</td></tr>
-          <tr><td><b>사전 필요 지식</b></td><td><b>DevOps</b> (Docker/Compose) · <b>Prompt Engineering</b> · <b>Ontology</b> (LPG 노드·관계 모델링)</td></tr>
+          <tr><td><b>사전 필요 지식</b></td><td><b>DevOps</b> (Docker/Compose) · <b>Prompt Engineering</b> · <b>Ontology</b> (LPG) · <b>LangGraph</b> (StateGraph)</td></tr>
           <tr><td><b>교육 정보 &amp; 코드</b></td><td><a href="${SHEET_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-d);font-weight:700">교육 관련 정보 시트 ↗</a> · <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-d);font-weight:700">GitHub (learn_Vector-GraphRAGs) ↗</a></td></tr>
         </tbody>
       </table>`;
