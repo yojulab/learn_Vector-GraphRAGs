@@ -1,20 +1,61 @@
 (function () {
   const { title, card, win } = UI;
 
+  // Ch.14~16 원리 & 개선 사항
+  DECK.slide({
+    id: 'ch14-16-principle',
+    part: 'p5',
+    chap: 'Ch.14~16 원리 · 개선',
+    theme: 'white',
+    title: 'Ch.14~16 원리와 개선: 감 기반 평가 → 4계층 EDD · Position-Swap Judge · 통합 벤치마크',
+    notes: '체감 기반 튜닝과 단일 LLM Judge 편향의 한계를 5종 Golden Set, 4계층 EDD, Position-Swap Pairwise Judge, 동일 데이터셋 v1~v4 정면 벤치마크로 해결하는 원리입니다.',
+    build(el, A) {
+      const T = title(el, 'PART 5 · CH.14~16 PRINCIPLE & IMPROVEMENT', '원리와 개선: <span class="hr">체감 평가·편향</span> &rarr; <span class="hl">4계층 EDD &amp; v1~v4 검증</span>', { y: 52 });
+      A(T.t, 'up', 0, { dur: 0.4 });
+
+      const c1 = card(el, { x: 100, y: 215, w: 840, h: 720, pad: 30 });
+      c1.innerHTML = `<span class="chip" style="background:var(--red-l);color:var(--red)">비정량 평가의 한계 (Before)</span>
+        <div class="h3" style="margin-top:16px">눈대중 튜닝 · 위치 편향 · 보안 사각지대</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>체감 평가 함정:</b> 샘플 2~3개만 보고 프롬프트를 고치면 다른 유형(멀티홉·집계)에서 조용한 품질 퇴행 발생<br><br>
+          • <b>LLM Judge 위치 편향:</b> A vs B 비교 시 앞쪽(Position A) 답변에 점수를 더 주는 <b>Position Bias</b> 존재<br><br>
+          • <b>보안·무결성 누락:</b> 답변이 그럴듯해도 <code>DELETE</code> 쿼리 주입이나 PII 유출, 고아 노드 누적은 놓치기 쉬움
+        </div>`;
+      A(c1, 'up', 0.1, { dur: 0.4 });
+
+      const c2 = card(el, { x: 980, y: 215, w: 840, h: 720, pad: 30 });
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="chip" style="background:var(--green-l);color:var(--green-d)">개선 원리 (After)</span>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <a class="viz-pill" href="viz/ch14_edd_gauges.html" target="_blank" rel="noopener noreferrer">🎨 Ch.14 ↗</a>
+            <a class="viz-pill" href="viz/ch15_judge_heatmap.html" target="_blank" rel="noopener noreferrer">🎨 Ch.15 ↗</a>
+            <a class="viz-pill" href="viz/ch16_v1_to_v4_scorecard.html" target="_blank" rel="noopener noreferrer">🎨 Ch.16 ↗</a>
+          </div>
+        </div>
+        <div class="h3" style="margin-top:16px">4계층 EDD 체계 &amp; 동일 예제 정면 벤치마크</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>5종 Golden Set:</b> 사실·필터·멀티홉·집계·답변불가 5유형 균형 평가로 취약 영역 즉시 노출<br><br>
+          • <b>결정론적 가드레일 + Position-Swap:</b> 쓰기 쿼리·PII를 정규식으로 사전 차단하고, 정방향/역방향 교차 채점으로 편향 제거<br><br>
+          • <b>v1~v4 정량 입증:</b> 멀티홉·집계에서 v1(0.25/0.10) &rarr; v3 Neo4j(0.92/0.95) · v4 AGE(0.88/0.93) 도약 확인
+        </div>`;
+      A(c2, 'up', 0.18, { dur: 0.4 });
+    },
+  });
+
   // Ch.14 & Ch.15: 4계층 EDD 검증 체계
   DECK.slide({
     id: 'ch14-15-edd',
     part: 'p5',
-    chap: 'Ch.14~15 4계층 EDD',
+    chap: 'Ch.14~15 EDD 실습',
     theme: 'paper',
     title: 'Ch.14~15 5종 Golden Set & 4계층 평가 (KG · RAG · Trajectory · Judge)',
     notes: '감으로 평가하지 않고 5종 질의(사실·필터·멀티홉·집계·답변불가)와 결정론적 가드레일·Position-Swap Judge로 정량 검증합니다.',
     build(el, A) {
-      const T = title(el, 'PART 5 · CHAPTERS 14 ~ 15', '평가 주도 개발(EDD): <span class="hb">5종 Golden Set</span> &amp; <span class="hl">4계층 검증</span>', { y: 52 });
+      const T = title(el, 'PART 5 · CHAPTERS 14 ~ 15 HANDS-ON', '평가 주도 개발(EDD): <span class="hb">5종 Golden Set</span> &amp; <span class="hl">4계층 검증</span>', { y: 52 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
       const c1 = card(el, { x: 100, y: 215, w: 840, h: 440, pad: 26 });
-      c1.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center">
+      c1.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="h3">Ch.14 · Golden Set &amp; Layer 1~2</div>
         <a class="viz-pill" href="viz/ch14_edd_gauges.html" target="_blank" rel="noopener noreferrer">🎨 Ch.14 지표 게이지 ↗</a>
       </div>
@@ -26,7 +67,7 @@
       A(c1, 'up', 0.1, { dur: 0.4 });
 
       const c2 = card(el, { x: 980, y: 215, w: 840, h: 440, pad: 26 });
-      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center">
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="h3">Ch.15 · 가드레일 · Trajectory · Judge</div>
         <a class="viz-pill" href="viz/ch15_judge_heatmap.html" target="_blank" rel="noopener noreferrer">🎨 Ch.15 Judge 히트맵 ↗</a>
       </div>
@@ -50,12 +91,12 @@
   DECK.slide({
     id: 'ch16-benchmark',
     part: 'p5',
-    chap: 'Ch.16 v1~v4 벤치마크',
+    chap: 'Ch.16 벤치마크 실습',
     theme: 'white',
     title: 'Ch.16 동일 예제 정면 대결: VectorRAG(v1~v2) vs GraphRAG(v3~v4)',
     notes: '멀티홉과 집계 질의에서 v1(0.25/0.10)과 v2(0.40/0.20)가 무너지는 반면 v3 Neo4j(0.910)와 v4 Apache AGE(0.894)가 압도적 점수를 기록합니다.',
     build(el, A) {
-      const T = title(el, 'PART 5 · CHAPTER 16', '동일 예제 통합 벤치마크: <span class="hr">v1~v2</span> vs <span class="hl">v3 · v4</span>', { y: 52 });
+      const T = title(el, 'PART 5 · CHAPTER 16 HANDS-ON', '동일 예제 통합 벤치마크: <span class="hr">v1~v2</span> vs <span class="hl">v3 · v4</span>', { y: 52 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
       const left = card(el, { x: 100, y: 215, w: 580, h: 740, pad: 22 });
@@ -69,11 +110,11 @@
             <tr><td><b>v4 AGE</b></td><td class="ok"><b>0.894</b></td><td>0.88</td><td>0.93</td></tr>
           </tbody>
         </table>
-        <div class="win dark" style="margin-top:16px;border-radius:12px;padding:12px">
-          <div class="term" style="font-size:13.5px"><span class="p">$</span>python chapters/ch16_unified_benchmark_vector_vs_graph/01_run_v1_to_v4_benchmark.py
+        <div class="cmd-box" style="margin-top:16px">
+          <div class="term"><span class="p">$</span>python chapters/ch16_unified_benchmark_vector_vs_graph/01_run_v1_to_v4_benchmark.py
 <span class="p">$</span>python chapters/ch16_unified_benchmark_vector_vs_graph/04_visualize_demo.py</div>
         </div>
-        <div style="margin-top:14px"><a class="viz-pill" href="viz/ch16_v1_to_v4_scorecard.html" target="_blank" rel="noopener noreferrer">↗ 새 창에서 스코어카드 차트 열기</a></div>`;
+        <div style="margin-top:14px"><a class="viz-pill" href="viz/ch16_v1_to_v4_scorecard.html" target="_blank" rel="noopener noreferrer">🔗 시각화 새 창 열기 (ch16_v1_to_v4_scorecard.html) ↗</a></div>`;
       A(left, 'up', 0.1, { dur: 0.4 });
 
       const right = card(el, { x: 710, y: 215, w: 1110, h: 740, pad: 14 });

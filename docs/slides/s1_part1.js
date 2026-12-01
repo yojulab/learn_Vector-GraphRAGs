@@ -27,15 +27,15 @@
       A(c1, 'up', 0.1, { dur: 0.4 });
 
       const c2 = card(el, { x: 980, y: 215, w: 840, h: 420, pad: 28 });
-      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center">
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="h3">BaseAIProvider 상속 구조</div>
-        <a class="viz-pill" href="viz/ch01_stack_matrix.html" target="_blank" rel="noopener noreferrer">🎨 Ch.01 시각화 ↗</a>
+        <a class="viz-pill" href="viz/ch01_stack_matrix.html" target="_blank" rel="noopener noreferrer">🎨 Ch.01 시각화 링크 ↗</a>
       </div>
       <div class="b2" style="margin-top:14px">• <code>OpenAICompatibleProvider</code> (Ollama / OpenAI / vLLM)<br>
       • <code>AnthropicProvider</code> (Claude Messages API)<br>
       • <code>GeminiProvider</code> (Google Gemini API)<br>
       • <code>OfflineFallbackProvider</code> (오프라인·CI 결정론적 폴백)<br><br>
-      <b>핵심:</b> <code>.env.local</code>에서 회사·API Key·모델만 바꾸면 코드 수정 0줄로 전환</div>`;
+      <b>개선 핵심:</b> <code>.env.local</code>에서 AI 회사·API Key·모델만 바꾸면 전 챕터 코드 수정 0줄로 전환</div>`;
       A(c2, 'up', 0.18, { dur: 0.4 });
 
       const w = win(el, { x: 100, y: 665, w: 1720, h: 285, dark: true, title: 'Ch.01 실행 & 검증 명령어' });
@@ -46,32 +46,70 @@
     },
   });
 
-  // Ch.02: 단어·문장 벡터화 + 3D 시각화 iframe 포함
+  // Ch.02 원리 & 개선 사항
+  DECK.slide({
+    id: 'ch02-principle',
+    part: 'p1',
+    chap: 'Ch.02 원리 · 개선',
+    theme: 'paper',
+    title: 'Ch.02 원리와 개선: One-Hot 직교 한계 → 밀집 문장 임베딩',
+    notes: '단어 매칭의 한계(One-Hot 직교성)를 밀집 임베딩과 코사인 유사도로 어떻게 개선하는지 원리를 설명합니다.',
+    build(el, A) {
+      const T = title(el, 'PART 1 · CH.02 PRINCIPLE & IMPROVEMENT', '원리와 개선: <span class="hr">One-Hot 직교 한계</span> &rarr; <span class="hl">밀집 의미 공간</span>', { y: 52 });
+      A(T.t, 'up', 0, { dur: 0.4 });
+
+      const c1 = card(el, { x: 100, y: 215, w: 840, h: 720, pad: 30 });
+      c1.innerHTML = `<span class="chip" style="background:var(--red-l);color:var(--red)">기존 방식의 한계 (Before)</span>
+        <div class="h3" style="margin-top:16px">One-Hot · 단순 문자열 일치의 맹점</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>직교성(Orthogonality):</b> <code>탄지로</code>와 <code>네즈코</code>의 내적이 항상 <code>0</code> → 의미적 유사도 측정 불가<br><br>
+          • <b>고차원 희소성:</b> 어휘 수(V)만큼 차원이 폭증하며 대부분 0으로 채워짐<br><br>
+          • <b>동의어 누락:</b> "물의 호흡"과 "수호흡"을 전혀 다른 단어로 취급
+        </div>`;
+      A(c1, 'up', 0.1, { dur: 0.4 });
+
+      const c2 = card(el, { x: 980, y: 215, w: 840, h: 720, pad: 30 });
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="chip" style="background:var(--green-l);color:var(--green-d)">개선 원리 (After)</span>
+          <a class="viz-pill" href="viz/ch02_3d_vector_space.html" target="_blank" rel="noopener noreferrer">🎨 Ch.02 3D 시각화 링크 ↗</a>
+        </div>
+        <div class="h3" style="margin-top:16px">Sentence Embedding &amp; 코사인 유사도</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>밀집 투영(Dense Vector):</b> 문맥을 공유하는 단어·문장을 <code>1024</code>차원 연속 공간의 가까운 좌표로 매핑<br><br>
+          • <b>코사인 유사도 원리:</b> 문서 길이(크기)와 무관하게 방향 각도 <code>cos(&theta;) = (A·B) / (||A|| ||B||)</code>로 의미 거리 계산<br><br>
+          • <b>PCA 3D 시각화:</b> 인간 군집 vs 혈귀 군집이 공간상에서 자연스럽게 분리됨을 직관 확인
+        </div>`;
+      A(c2, 'up', 0.18, { dur: 0.4 });
+    },
+  });
+
+  // Ch.02: 3D 시각화 iframe 포함 + 링크 제공
   DECK.slide({
     id: 'ch02-vectorization',
     part: 'p1',
-    chap: 'Ch.02 텍스트 벡터화',
+    chap: 'Ch.02 3D 시각화',
     theme: 'white',
-    title: 'Ch.02 단어·문장 벡터화 원리 & 3D 의미 공간 시각화',
-    notes: '좌측에서 One-Hot→Mean Pooling→코사인 유사도 원리를 익히고, 우측 3D Plotly 산점도에서 인간 vs 혈귀 군집을 직접 회전하며 확인합니다.',
+    title: 'Ch.02 단어·문장 벡터화 실습 & 3D 의미 공간 시각화',
+    notes: '우측 3D Plotly 산점도에서 인간 vs 혈귀 군집을 직접 회전하며 확인하고, 새 창 링크로 전체 화면 시연도 가능합니다.',
     build(el, A) {
-      const T = title(el, 'PART 1 · CHAPTER 02', 'One-Hot에서 <span class="hb">3D 의미 공간</span>(인간 vs 혈귀 군집)까지', { y: 52 });
+      const T = title(el, 'PART 1 · CHAPTER 02 HANDS-ON', '3D 의미 공간 <span class="hb">(인간 vs 혈귀 군집)</span> 인터랙티브 시연', { y: 52 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const left = card(el, { x: 100, y: 215, w: 620, h: 740, pad: 26 });
-      left.innerHTML = `<div class="h3">핵심 개념 &amp; 유사도 지표</div>
-        <div class="b2" style="margin-top:14px">
-          • <b>One-Hot:</b> 직교(내적=0), 의미 거리 계산 불가<br>
-          • <b>Sentence Embedding:</b> 토큰 벡터 Mean Pooling으로 문맥 함축<br>
-          • <b>Cosine Similarity:</b> 벡터 방향(각도 &theta;) 측정<br>
-          • <b>PCA 3D 투영:</b> 고차원 임베딩의 군집 분포 확인
+      const left = card(el, { x: 100, y: 215, w: 620, h: 740, pad: 24 });
+      left.innerHTML = `<div class="h3">실습 포인트 &amp; 링크</div>
+        <div class="b2" style="margin-top:12px">
+          • <code>01_word_to_sentence_embedding.py</code>: One-Hot → Mean Pooling<br>
+          • <code>02_similarity_metrics_calc.py</code>: Cosine · Dot · L2 거리 직접 계산<br>
+          • <code>04_visualize_demo.py</code>: PCA 3D 인터랙티브 산점도 생성
         </div>
-        <div class="win dark" style="margin-top:20px;border-radius:12px;padding:14px">
-          <div class="term" style="font-size:15px"><span class="p">$</span>python chapters/ch02_word_sentence_vectorization/01_word_to_sentence_embedding.py
+        <div class="cmd-box" style="margin-top:16px">
+          <div class="term"><span class="p">$</span>python chapters/ch02_word_sentence_vectorization/01_word_to_sentence_embedding.py
 <span class="p">$</span>python chapters/ch02_word_sentence_vectorization/02_similarity_metrics_calc.py
 <span class="p">$</span>python chapters/ch02_word_sentence_vectorization/04_visualize_demo.py</div>
         </div>
-        <div style="margin-top:18px"><a class="viz-pill" href="viz/ch02_3d_vector_space.html" target="_blank" rel="noopener noreferrer">↗ 새 창에서 3D 그래프 크게 보기</a></div>`;
+        <div class="row" style="margin-top:16px;gap:10px;flex-wrap:wrap">
+          <a class="viz-pill" href="viz/ch02_3d_vector_space.html" target="_blank" rel="noopener noreferrer">🔗 시각화 새 창 열기 (ch02_3d_vector_space.html) ↗</a>
+        </div>`;
       A(left, 'up', 0.1, { dur: 0.4 });
 
       const right = card(el, { x: 750, y: 215, w: 1070, h: 740, pad: 14 });
@@ -80,22 +118,59 @@
     },
   });
 
-  // Ch.03: 4종 청킹 전략 경계 비교 + pgvector
+  // Ch.03 원리 & 개선 사항
+  DECK.slide({
+    id: 'ch03-principle',
+    part: 'p1',
+    chap: 'Ch.03 원리 · 개선',
+    theme: 'white',
+    title: 'Ch.03 원리와 개선: 문맥 절단 청킹 → 4종 전략 & HNSW 인덱스',
+    notes: '청킹 경계 설정이 검색 리콜에 미치는 영향과 Brute-Force KNN 대비 HNSW 근사 탐색의 원리를 비교합니다.',
+    build(el, A) {
+      const T = title(el, 'PART 1 · CH.03 PRINCIPLE & IMPROVEMENT', '원리와 개선: <span class="hr">고정 절단·전수 탐색</span> &rarr; <span class="hl">문장 경계·HNSW</span>', { y: 52 });
+      A(T.t, 'up', 0, { dur: 0.4 });
+
+      const c1 = card(el, { x: 100, y: 215, w: 840, h: 720, pad: 30 });
+      c1.innerHTML = `<span class="chip" style="background:var(--red-l);color:var(--red)">기존 한계 (Before)</span>
+        <div class="h3" style="margin-top:16px">무작위 절단과 선형 탐색(KNN)의 병목</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>Overlap=0 고정 분할:</b> 핵심 주어와 서술어가 서로 다른 청크로 잘려 검색 실패<br><br>
+          • <b>과대 청크:</b> 무관한 문맥이 섞여 임베딩 벡터가 희석(Dilution)<br><br>
+          • <b>Exact KNN:</b> 문서 수 $N$에 비례하는 $O(N)$ 연산으로 대규모 코퍼스에서 지연 급증
+        </div>`;
+      A(c1, 'up', 0.1, { dur: 0.4 });
+
+      const c2 = card(el, { x: 980, y: 215, w: 840, h: 720, pad: 30 });
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="chip" style="background:var(--green-l);color:var(--green-d)">개선 원리 (After)</span>
+          <a class="viz-pill" href="viz/ch03_chunk_boundaries.html" target="_blank" rel="noopener noreferrer">🎨 Ch.03 시각화 링크 ↗</a>
+        </div>
+        <div class="h3" style="margin-top:16px">Recursive 문장 경계 보존 &amp; HNSW 다층 그래프</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>4종 전략 체계화:</b> <code>60/0</code>(단절 확인) → <code>80/15</code> → <code>150/30</code> → <code>120/20(구분자 . ! ? 우선)</code><br><br>
+          • <b>HNSW (Hierarchical Navigable Small World):</b> 상위 계층에서 성큼 이동하고 하위 계층에서 정밀 탐색하여 $O(\log N)$ 고속 검색 달성<br><br>
+          • <b>PostgreSQL 통합:</b> 별도 VectorDB 없이 <code>pgvector</code> / 관계형 테이블과 함께 운영
+        </div>`;
+      A(c2, 'up', 0.18, { dur: 0.4 });
+    },
+  });
+
+  // Ch.03: 4종 청킹 실측 비교 & 실행 명령어
   DECK.slide({
     id: 'ch03-chunking',
     part: 'p1',
-    chap: 'Ch.03 청킹 & 인덱스',
+    chap: 'Ch.03 4종 청킹 실습',
     theme: 'paper',
     title: 'Ch.03 4종 청킹 전략 경계 비교 & KNN/HNSW · pgvector',
     notes: '고정 미세(60/0)부터 문장 경계 보존(120/20)까지 4종 전략의 청크 수·평균 길이·문맥 단절을 비교합니다.',
     build(el, A) {
-      const T = title(el, 'PART 1 · CHAPTER 03', '4종 청킹 전략 비교 &amp; <span class="hb">KNN · HNSW · pgvector</span>', { y: 52 });
+      const T = title(el, 'PART 1 · CHAPTER 03 HANDS-ON', '4종 청킹 전략 실측 비교 &amp; <span class="hb">KNN · HNSW · pgvector</span>', { y: 52 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
       const c1 = card(el, { x: 100, y: 215, w: 1720, h: 430, pad: 26 });
-      c1.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center">
-        <div class="h3"><code>datas/raw/documents.csv</code> 대상 4종 청킹 전략 실측 비교</div>
-        <a class="viz-pill" href="viz/ch03_chunk_boundaries.html" target="_blank" rel="noopener noreferrer">🎨 Ch.03 청크 경계 하이라이트 HTML 열기 ↗</a>
+      c1.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="h3"><code>datas/raw/documents.csv</code> 대상 4종 청킹 전략 실측 결과</div>
+        <a class="viz-pill" href="viz/ch03_chunk_boundaries.html" target="_blank" rel="noopener noreferrer">🔗 Ch.03 청크 경계 하이라이트 HTML 열기 ↗</a>
       </div>
       <table class="tbl" style="margin-top:16px">
         <thead><tr><th>청킹 전략</th><th>chunk_size / overlap</th><th>전체 청크 수</th><th>평균 길이</th><th>특징</th></tr></thead>

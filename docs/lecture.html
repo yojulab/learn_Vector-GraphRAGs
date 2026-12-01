@@ -30,8 +30,42 @@
       font-weight: 700;
       font-size: 16px;
       text-decoration: none;
+      white-space: nowrap;
     }
     .viz-pill:hover { background: #BAE6FD; }
+    /* 카드 내부 중첩 명령어 박스가 외부 .card 영역을 벗어나지 않도록 강제 */
+    .card {
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .card .win,
+    .card .cmd-box {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      box-sizing: border-box;
+      overflow-x: auto;
+      background: #0E1530;
+      color: #E6EAF5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .1);
+    }
+    .card .term,
+    .cmd-box .term {
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .win .term {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>

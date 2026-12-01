@@ -5,20 +5,60 @@
   const REPO_URL = 'https://github.com/yojulab/learn_Vector-GraphRAGs';
   const PAGES_URL = 'https://yojulab.github.io/learn_Vector-GraphRAGs/';
 
+  // Ch.17~18 원리 & 개선 사항
+  DECK.slide({
+    id: 'ch17-18-principle',
+    part: 'p6',
+    chap: 'Ch.17~18 원리 · 개선',
+    theme: 'white',
+    title: 'Ch.17~18 원리와 개선: 일회성 PoC → CI 회귀 게이트 · Read-Only MCP · 피드백 환류 루프',
+    notes: '노트북 PoC가 운영 환경에서 무너지는 이유(관측성 부재, 회귀 미차단, DB 과권한, 피드백 유실)를 LLMOps·CI 게이트·Read-Only MCP·온라인 피드백 환류로 해결합니다.',
+    build(el, A) {
+      const T = title(el, 'PART 6 · CH.17~18 PRINCIPLE & IMPROVEMENT', '원리와 개선: <span class="hr">일회성 PoC</span> &rarr; <span class="hl">CI 게이트 · MCP · 피드백 루프</span>', { y: 52 });
+      A(T.t, 'up', 0, { dur: 0.4 });
+
+      const c1 = card(el, { x: 100, y: 215, w: 840, h: 720, pad: 30 });
+      c1.innerHTML = `<span class="chip" style="background:var(--red-l);color:var(--red)">PoC 운영 전환의 한계 (Before)</span>
+        <div class="h3" style="margin-top:16px">블랙박스 장애 · 품질 퇴행 · 과권한 위험</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>블랙박스 추론:</b> 운영 중 오답이 발생해도 어떤 검색·라우팅·Cypher 단계가 틀렸는지 추적 불가<br><br>
+          • <b>무검증 배포:</b> 프롬프트나 온톨로지 수정 후 품질이 떨어져도 그대로 프로덕션에 배포<br><br>
+          • <b>DB 과권한 &amp; 피드백 휘발:</b> 에이전트에 쓰기 권한 DB 노출 위험, 사용자 교정 내역이 데이터셋으로 축적되지 않음
+        </div>`;
+      A(c1, 'up', 0.1, { dur: 0.4 });
+
+      const c2 = card(el, { x: 980, y: 215, w: 840, h: 720, pad: 30 });
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="chip" style="background:var(--green-l);color:var(--green-d)">개선 원리 (After)</span>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <a class="viz-pill" href="viz/ch17_ci_gate_waterfall.html" target="_blank" rel="noopener noreferrer">🎨 Ch.17 ↗</a>
+            <a class="viz-pill" href="viz/ch18_serving_dashboard.html" target="_blank" rel="noopener noreferrer">🎨 Ch.18 ↗</a>
+          </div>
+        </div>
+        <div class="h3" style="margin-top:16px">닫힌 품질 순환(Closed-Loop LLMOps)</div>
+        <div class="b2" style="margin-top:14px">
+          • <b>LangFuse + CI 회귀 게이트:</b> Faithfulness &ge; 0.80 · Trajectory &ge; 0.85 · Read-Only 1.00 · 고아 노드 0% 미달 시 배포 자동 차단<br><br>
+          • <b>FastAPI + Read-Only MCP:</b> Track A/B 통합 서빙과 6종 읽기 전용 Stdio 도구로 안전한 외부 에이전트 연동<br><br>
+          • <b>온라인 피드백 환류:</b> 사용자 교정 답변을 <code>feedback_candidates.jsonl</code>로 수집해 다음 사이클 Golden Set에 자동 편입
+        </div>`;
+      A(c2, 'up', 0.18, { dur: 0.4 });
+    },
+  });
+
   // Ch.17 & Ch.18: LLMOps · FastAPI · MCP · 피드백 루프
   DECK.slide({
     id: 'ch17-18-llmops-serving',
     part: 'p6',
-    chap: 'Ch.17~18 서빙 & 운영',
+    chap: 'Ch.17~18 서빙 실습',
     theme: 'paper',
     title: 'Ch.17~18 LangFuse · CI 회귀 게이트 · FastAPI · MCP GraphDB 서빙',
     notes: '품질 임계치 미달 시 배포를 막는 CI 회귀 게이트(Ch.17)와 FastAPI · MCP · 온라인 피드백 환류 루프(Ch.18)로 과정을 완성합니다.',
     build(el, A) {
-      const T = title(el, 'PART 6 · CHAPTERS 17 ~ 18', 'LLMOps 관측성 · <span class="hb">CI 회귀 게이트</span> · <span class="hl">FastAPI &amp; MCP</span> 서빙', { y: 52 });
+      const T = title(el, 'PART 6 · CHAPTERS 17 ~ 18 HANDS-ON', 'LLMOps 관측성 · <span class="hb">CI 회귀 게이트</span> · <span class="hl">FastAPI &amp; MCP</span> 서빙', { y: 52 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
       const c1 = card(el, { x: 100, y: 215, w: 840, h: 430, pad: 26 });
-      c1.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center">
+      c1.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="h3">Ch.17 · LangFuse &amp; CI 회귀 게이트</div>
         <a class="viz-pill" href="viz/ch17_ci_gate_waterfall.html" target="_blank" rel="noopener noreferrer">🎨 Ch.17 CI 워터폴 ↗</a>
       </div>
@@ -30,7 +70,7 @@
       A(c1, 'up', 0.1, { dur: 0.4 });
 
       const c2 = card(el, { x: 980, y: 215, w: 840, h: 430, pad: 26 });
-      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center">
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <div class="h3">Ch.18 · FastAPI · MCP · 피드백 환류</div>
         <a class="viz-pill" href="viz/ch18_serving_dashboard.html" target="_blank" rel="noopener noreferrer">🎨 Ch.18 서빙 현황 ↗</a>
       </div>
