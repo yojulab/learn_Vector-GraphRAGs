@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Ch.13 동적 라우터 &amp; Self-Healing Cypher</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
+    h1 { color: #38bdf8; margin-bottom: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
+    th { background: #0f172a; color: #7dd3fc; }
+    .ok { color: #4ade80; font-weight: 700; }
+    .warn { color: #fbbf24; font-weight: 700; }
+    .bad { color: #f87171; font-weight: 700; }
+    .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Ch.13 동적 라우터 &amp; Self-Healing Cypher</h1>
+  
+    <div class="card"><h3>Self-Healing Cypher Diff</h3>
+      <p class="bad">- Before: <code>MATCH (a)-[:fights]-&gt;(b) RETURN a, b</code></p>
+      <p class="ok">+ After : <code>MATCH (a)-[:FIGHTS]-&gt;(b) RETURN a, b LIMIT 25</code></p>
+    </div>
+    <div class="card"><h3>라우팅 결과</h3><table><tr><th>질의</th><th>선택 경로</th></tr>
+      <tr><td>카마도 탄지로가 사용하는 호흡은?</td><td><b>vector</b></td></tr><tr><td>탄지로의 스승 우로코다키의 또 다른 제자는?</td><td><b>graph</b></td></tr><tr><td>나타구모산 에피소드에서 루이와 싸운 인물들의 관계는?</td><td><b>hybrid</b></td></tr><tr><td>탄지로의 2026년 서울 방문 일정은?</td><td><b>abstain</b></td></tr>
+    </table></div>
+</body>
+</html>

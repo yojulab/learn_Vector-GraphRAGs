@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko" class="home-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VectorRAG · LangGraph · Dual-Track GraphRAG 마스터 | Web PPT Home</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="deck.css">
+  <style>
+    .deck-card.is-held {
+      opacity: 0.68;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    .deck-card.is-held:hover {
+      transform: none;
+      box-shadow: none;
+    }
+    .viz-embed {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 14px;
+      background: #0f172a;
+      display: block;
+    }
+    .viz-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #0369a1;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-weight: 700;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    .viz-link-btn:hover { background: rgba(56, 189, 248, 0.28); }
+  </style>
+</head>
+<body class="home-page">
+  <main class="home-shell" aria-label="Vector-GraphRAGs 웹 PPT 홈 포털">
+    <section class="home-hero">
+      <div class="home-profile">
+        <div class="profile-img-wrap">
+          <img src="assets/profile_ohsanghun.jpg" alt="오상훈 대표 프로필 이미지" class="profile-img">
+        </div>
+        <div class="home-hero-copy">
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <span class="chip" style="background:rgba(75,227,166,.16);color:#4BE3A6">Let's AX. · Vector-GraphRAGs</span>
+            <a class="edu-sheet-btn" href="https://docs.google.com/spreadsheets/d/11UWsztNUAzAsCmcY5xHck7ts5f2qiOfHCbv2g5KcCpM/edit?usp=sharing" target="_blank" rel="noopener noreferrer">📊 교육 관련 정보 (Google Sheets) ↗</a>
+            <a class="edu-sheet-btn" href="https://github.com/yojulab/learn_Vector-GraphRAGs" target="_blank" rel="noopener noreferrer">💻 GitHub 코드 ↗</a>
+            <a class="edu-sheet-btn" href="https://yojulab.github.io/learn_Vector-GraphRAGs/" target="_blank" rel="noopener noreferrer">🌐 GitHub Pages ↗</a>
+          </div>
+          <h1 class="home-title" style="font-size:clamp(26px, 3vw, 42px);line-height:1.22">단어 벡터화부터 Dual-Track GraphRAG · 4계층 평가(EDD)까지</h1>
+          <p class="home-sub"><strong style="color:#EEF1F8">동일 예제로 검증하는 VectorRAG(v1~v2) vs Neo4j(v3) vs PostgreSQL Apache AGE(v4)</strong><br>인덱싱·하이브리드 검색·LangGraph 에이전트·LPG 온톨로지·LangFuse·FastAPI/MCP 서빙의 실전 아키텍처</p>
+          <div class="home-qr-row">
+            <a class="qr-card" href="https://www.linkedin.com/in/oh-sanghun-5a5b11b9/" target="_blank" rel="noopener noreferrer">
+              <img src="assets/qr_linkedin.svg" alt="LinkedIn QR 코드">
+              <div>
+                <strong>LinkedIn</strong>
+                <span>/in/oh-sanghun-5a5b11b9</span>
+              </div>
+            </a>
+            <a class="qr-card" href="https://www.facebook.com/otter.oh" target="_blank" rel="noopener noreferrer">
+              <img src="assets/qr_facebook.svg" alt="Facebook QR 코드">
+              <div>
+                <strong>Facebook</strong>
+                <span>/otter.oh</span>
+              </div>
+            </a>
+          </div>
+          <div class="home-qr-row home-prereq-row" style="margin-top:12px">
+            <a class="qr-card edu-qr-card" href="https://docs.google.com/spreadsheets/d/11UWsztNUAzAsCmcY5xHck7ts5f2qiOfHCbv2g5KcCpM/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
+              <div>
+                <strong>사전 필요 지식</strong>
+                <span>DevOps · Prompt Engineering · Ontology</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-decks" aria-label="강의 PPT 분기 목록">
+      <h2 class="home-sec-title">강의 PPT 선택 (Branch)</h2>
+      <div class="deck-grid">
+        <a class="deck-card" href="prologue.html">
+          <span class="chip" style="background:#DCE6FF;color:#1E4FD0">Prologue · 4 Slides</span>
+          <h3>전용 프롤로그 PPT</h3>
+          <p>대형 강사 프로필 · 경력 사항 표, <code>AI = Probability</code> (단축키 <code>A</code> 공개), 6 Parts · 18 Chapters 로드맵, 단일 벡터 검색을 넘는 근거 검증자</p>
+          <span class="deck-cta">프롤로그 열기 →</span>
+        </a>
+
+        <a class="deck-card" href="lecture.html">
+          <span class="chip" style="background:#D5F2E6;color:#0B8A5F">Main · 6 Parts · 18 Chapters</span>
+          <h3>VectorRAG · LangGraph · Dual-Track GraphRAG 마스터</h3>
+          <p>단어·문장 벡터화 원리부터 Hybrid 검색, LangGraph, Neo4j(v3)·Apache AGE(v4), 4계층 EDD 평가, 인터랙티브 시각화 자료까지</p>
+          <span class="deck-cta">메인 강의 열기 →</span>
+        </a>
+
+        <article class="deck-card is-held" aria-disabled="true">
+          <span class="chip" style="background:#FDEFD3;color:#9A5B00">Cartoon Edition · 보류</span>
+          <h3>카툰으로 배우는 Vector · GraphRAG (준비 중)</h3>
+          <p>카툰 에디션 강의 트랙은 현재 보류 중입니다. <b>Prologue</b>와 <b>Main</b> 강의를 통해 18개 챕터 전체 실습·시각화를 먼저 학습하실 수 있습니다.</p>
+          <span class="deck-cta" style="color:#6A728A">현재 보류 (Coming Soon)</span>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

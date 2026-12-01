@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Ch.09 VectorRAG v1 vs v2 비교 패널 (한글)</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
+    h1 { color: #38bdf8; margin-bottom: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
+    th { background: #0f172a; color: #7dd3fc; }
+    .ok { color: #4ade80; font-weight: 700; }
+    .warn { color: #fbbf24; font-weight: 700; }
+    .bad { color: #f87171; font-weight: 700; }
+    .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Ch.09 VectorRAG v1 vs v2 비교 패널 (한글)</h1>
+  
+    <div class="card">
+      <h3>동일 질의에 대한 v1(단순 벡터) vs v2(메타데이터 필터 + CRAG) 한글 응답 비교</h3>
+      <table>
+        <tr><th>질의</th><th>v1 Baseline</th><th>v2 Metadata + CRAG</th></tr>
+        <tr><td><b>1화 탄지로</b></td><td>[v1 Baseline] 11화 츠즈미 저택: 탄지로·젠이츠·이노스케가 츠즈미 저택에 진입해 혈귀 쿄우가이의 공간 조작 혈귀술과 맞선다.</td><td class='ok'>[v2 CRAG | 필터=1화 | 등급=relevant] 1화 잔혹: 숯을 팔고 돌아온 탄지로는 혈귀에게 몰살당한 가족을 발견한다. 유일하게 살아남았지만 혈귀가 된 여동생 네즈코를 지키려다 토미오카 기유를 만나고, 기유의 소개로 사기리산의 우로코다키 사콘지를 찾아간다.</td></tr><tr><td><b>3화 사비토 마코모</b></td><td>[v1 Baseline] 3화 사비토와 마코모: 최종 선별에 도전하기 전 거대한 바위를 베어야 하는 과제 앞에서 탄지로는 사비토와 마코모의 도움을 받아 물의 호흡을 체득하고 바위를 양단하는 데 성공한다.</td><td class='ok'>[v2 CRAG | 필터=3화 | 등급=relevant] 3화 사비토와 마코모: 최종 선별에 도전하기 전 거대한 바위를 베어야 하는 과제 앞에서 탄지로는 사비토와 마코모의 도움을 받아 물의 호흡을 체득하고 바위를 양단하는 데 성공한다.</td></tr>
+      </table>
+    </div>
+</body>
+</html>

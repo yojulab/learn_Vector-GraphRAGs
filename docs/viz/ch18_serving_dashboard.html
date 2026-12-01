@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Ch.18 FastAPI · MCP 서빙 &amp; 피드백 환류 대시보드</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
+    h1 { color: #38bdf8; margin-bottom: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
+    th { background: #0f172a; color: #7dd3fc; }
+    .ok { color: #4ade80; font-weight: 700; }
+    .warn { color: #fbbf24; font-weight: 700; }
+    .bad { color: #f87171; font-weight: 700; }
+    .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Ch.18 FastAPI · MCP 서빙 &amp; 피드백 환류 대시보드</h1>
+  <div class="card"><table><tr><th>컴포넌트</th><th>모듈 / 파일</th><th>역할</th></tr><tr><td><b>FastAPI Server</b></td><td><code>01_fastapi_agent_server.py</code></td><td>Track A(Neo4j) / Track B(AGE) REST API</td></tr><tr><td><b>MCP GraphDB Server</b></td><td><code>02_mcp_graphdb_server.py</code></td><td>Read-Only Cypher &amp; DB Inspector Stdio Tools</td></tr><tr><td><b>Feedback Loop</b></td><td><code>feedback_candidates.jsonl (0건)</code></td><td>사용자 오답 교정 → Golden Dataset 환류</td></tr></table></div>
+</body>
+</html>
