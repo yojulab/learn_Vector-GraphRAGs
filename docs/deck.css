@@ -354,3 +354,77 @@ body.home-page { overflow-x: hidden; overflow-y: visible; height: auto; min-heig
   border-radius: 0;
   font-size: 1em;
 }
+
+/* 영문 약자 최초 등장 시 하단 빈 공간 Full Name 각주 바 */
+.abbr-bar {
+  position: absolute;
+  left: 100px;
+  right: 100px;
+  bottom: 78px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ln);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--fg2);
+  pointer-events: auto;
+}
+.abbr-bar.no-chrome { bottom: 26px; }
+.abbr-bar .abbr-tag {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--acc);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-right: 4px;
+}
+.abbr-bar .abbr-item {
+  white-space: nowrap;
+}
+.abbr-bar .abbr-item b {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--fg);
+  margin-right: 5px;
+}
+
+/* 프롤로그 다이어그램 & 핵심 메시지 콜아웃 */
+.key-callout {
+  position: absolute;
+  left: 100px;
+  right: 100px;
+  top: 868px;
+  padding: 18px 28px;
+  border-radius: 18px;
+  background: rgba(18, 176, 122, .11);
+  border: 1.5px solid rgba(18, 176, 122, .38);
+  color: var(--fg);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.theme-night .key-callout, .theme-ink .key-callout {
+  background: rgba(75, 227, 166, .12);
+  border-color: rgba(75, 227, 166, .35);
+}
+.key-callout .kc-badge {
+  flex: none;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+}
+.diag-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, win } = UI;
+  const { title, card, win, abbr } = UI;
 
   // Ch.08~09 원리 & 개선 사항
   DECK.slide({
@@ -38,6 +38,10 @@
           • <b>v2 Metadata+CRAG 개선:</b> <code>"1화"</code> 필터 자동 추출 → <b>1화 잔혹</b> 정확 검색 및 한글 요약 출력
         </div>`;
       A(c2, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['LCEL', 'LangChain Expression Language'],
+      ]);
     },
   });
 
@@ -59,12 +63,14 @@
           1. <b>TypedDict State + Node + Edge:</b> 상태 스키마 중심 데이터 흐름<br><br>
           2. <b>Conditional Edge 순환 루프:</b> 검색 실패 시 <code>rewrite &rarr; retrieve</code> 자동 재시도 (<code>max_attempts</code> 가드)<br><br>
           3. <b>Checkpointer (<code>MemorySaver</code>):</b> <code>thread_id</code> 기준 대화 이력 누적·복원
-        </div>
-        <div style="margin-top:20px"><a class="viz-pill" href="viz/ch08_langgraph_flow.html" target="_blank" rel="noopener noreferrer">🔗 Ch.08 draw_mermaid() 그래프 열기 ↗</a></div>`;
+        </div>`;
       A(c1, 'up', 0.1, { dur: 0.4 });
 
       const c2 = card(el, { x: 980, y: 215, w: 840, h: 430, pad: 28 });
-      c2.innerHTML = `<div class="h3">실행 결과 미리보기</div>
+      c2.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="h3">실행 결과 미리보기</div>
+          <a class="viz-pill" href="viz/ch08_langgraph_flow.html" target="_blank" rel="noopener noreferrer">🔗 Ch.08 draw_mermaid() 그래프 열기 ↗</a>
+        </div>
         <div class="cmd-box" style="margin-top:16px">
           <div class="term">Final State: {
   'query': '탄지로의 스승 우로코다키의 또 다른 제자는?',
@@ -118,6 +124,10 @@ Turn 1 count: 2  |  Turn 2 count: 4</div>
       const right = card(el, { x: 750, y: 215, w: 1070, h: 740, pad: 14 });
       right.innerHTML = `<iframe class="viz-frame" src="viz/ch09_v1_vs_v2.html" title="Ch.09 VectorRAG v1 vs v2 한글 비교" loading="lazy"></iframe>`;
       A(right, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['JSON', 'JavaScript Object Notation'],
+      ]);
     },
   });
 })();

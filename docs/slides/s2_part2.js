@@ -1,5 +1,5 @@
 (function () {
-  const { title, card } = UI;
+  const { title, card, abbr } = UI;
 
   // Ch.04 원리 & 개선 사항
   DECK.slide({
@@ -86,38 +86,46 @@
       A(T.t, 'up', 0, { dur: 0.4 });
 
       const c1 = card(el, { x: 100, y: 215, w: 555, h: 720, pad: 26 });
-      c1.innerHTML = `<span class="chip" style="background:#DCE6FF;color:#1E4FD0">Ch.05 · 정밀화 &amp; 압축</span>
+      c1.style.cssText += ';display:flex;flex-direction:column;';
+      c1.innerHTML = `<span class="chip" style="background:#DCE6FF;color:#1E4FD0;align-self:flex-start">Ch.05 · 정밀화 &amp; 압축</span>
         <div class="h3" style="margin-top:14px">짧은 질의·긴 노이즈 개선</div>
-        <div class="b2" style="margin-top:12px">
+        <div class="b2" style="margin-top:12px;flex:1">
           • <b>문제:</b> 짧은 질문과 긴 정답 문서는 벡터 공간에서 거리가 멀고, 불필요한 문맥이 토큰을 낭비<br><br>
           • <b>개선 원리:</b> <b>HyDE</b>(가상 정답 문서 생성 후 임베딩) + <b>Rerank</b>(정밀 재정렬) + <b>Contextual Compression</b>(핵심 문장만 추출)
         </div>
-        <div style="margin-top:20px"><a class="viz-pill" href="viz/ch05_compression_chart.html" target="_blank" rel="noopener noreferrer">🎨 Ch.05 압축 차트 링크 ↗</a></div>`;
+        <div style="margin-top:auto;padding-top:16px"><a class="viz-pill" href="viz/ch05_compression_chart.html" target="_blank" rel="noopener noreferrer">🎨 Ch.05 압축 차트 링크 ↗</a></div>`;
       A(c1, 'up', 0.1, { dur: 0.4 });
 
       const c2 = card(el, { x: 685, y: 215, w: 555, h: 720, pad: 26 });
-      c2.innerHTML = `<span class="chip" style="background:var(--red-l);color:var(--red)">Ch.06 · 구조적 한계 도출</span>
+      c2.style.cssText += ';display:flex;flex-direction:column;';
+      c2.innerHTML = `<span class="chip" style="background:var(--red-l);color:var(--red);align-self:flex-start">Ch.06 · 구조적 한계 도출</span>
         <div class="h3" style="margin-top:14px">Self-Query와 2-Hop 단절</div>
-        <div class="b2" style="margin-top:12px">
+        <div class="b2" style="margin-top:12px;flex:1">
           • <b>개선:</b> <code>Self-Query</code>로 <code>author</code>·<code>category</code> 조건을 구조화 필터로 자동 변환<br><br>
           • <b>남은 한계:</b> 1-Hop 결과의 속성으로 2-Hop 문서를 연쇄 탐색해야 하는 질의에서 단일 VectorRAG는 <b>관계 링크가 없어 단절</b> → <b>GraphRAG 도입 당위성</b>
         </div>
-        <div style="margin-top:20px"><a class="viz-pill" href="viz/ch06_multihop_gap.html" target="_blank" rel="noopener noreferrer">🎨 Ch.06 멀티홉 단절 링크 ↗</a></div>`;
+        <div style="margin-top:auto;padding-top:16px"><a class="viz-pill" href="viz/ch06_multihop_gap.html" target="_blank" rel="noopener noreferrer">🎨 Ch.06 멀티홉 단절 링크 ↗</a></div>`;
       A(c2, 'up', 0.16, { dur: 0.4 });
 
       const c3 = card(el, { x: 1270, y: 215, w: 555, h: 720, pad: 26 });
-      c3.innerHTML = `<span class="chip" style="background:var(--green-l);color:var(--green-d)">Ch.07 · 근거 고정 생성</span>
+      c3.style.cssText += ';display:flex;flex-direction:column;';
+      c3.innerHTML = `<span class="chip" style="background:var(--green-l);color:var(--green-d);align-self:flex-start">Ch.07 · 근거 고정 생성</span>
         <div class="h3" style="margin-top:14px">할루시네이션 억제 원리</div>
-        <div class="b2" style="margin-top:12px">
+        <div class="b2" style="margin-top:12px;flex:1">
           • <b>문제:</b> 검색이 맞아도 LLM이 사전 지식으로 없는 사실을 지어냄<br><br>
           • <b>개선 원리:</b> <b>CoT</b> 단계 추론 + <b>Self-Consistency</b> 다수결 + 모든 주장 뒤 <code>[chunk_id]</code> 강제 부착 후 정규식으로 <b>유효 출처 자동 검증</b>
         </div>
-        <div style="margin-top:20px"><a class="viz-pill" href="viz/ch07_citation_grounding.html" target="_blank" rel="noopener noreferrer">🎨 Ch.07 인용 검증 링크 ↗</a></div>`;
+        <div style="margin-top:auto;padding-top:16px"><a class="viz-pill" href="viz/ch07_citation_grounding.html" target="_blank" rel="noopener noreferrer">🎨 Ch.07 인용 검증 링크 ↗</a></div>`;
       A(c3, 'up', 0.22, { dur: 0.4 });
+
+      abbr(el, [
+        ['LLM', 'Large Language Model'],
+        ['CoT', 'Chain-of-Thought'],
+      ]);
     },
   });
 
-  // Ch.05 ~ Ch.07 실습 카드 (cmd-box로 오버플로우 완전 차단)
+  // Ch.05 ~ Ch.07 실습 카드 (링크 및 명령어 카드 수평 정렬 + cmd-box 오버플로우 차단)
   DECK.slide({
     id: 'ch05-07-vectorrag-advanced',
     part: 'p2',
@@ -154,12 +162,13 @@
       ];
 
       items.forEach(([ttl, desc, link, linkTxt, cmd], i) => {
-        const c = card(el, { x: 100 + i * 585, y: 215, w: 555, h: 730, pad: 24 });
+        const c = card(el, { x: 100 + i * 585, y: 215, w: 555, h: 720, pad: 24 });
+        c.style.cssText += ';display:flex;flex-direction:column;';
         const termHtml = cmd.split('\n').map(line => `<span class="p">$</span>${line}`).join('\n');
         c.innerHTML = `<div class="h3">${ttl}</div>
-          <div class="b2" style="margin-top:12px">${desc}</div>
-          <div style="margin-top:16px"><a class="viz-pill" href="${link}" target="_blank" rel="noopener noreferrer">${linkTxt}</a></div>
-          <div class="cmd-box" style="margin-top:18px">
+          <div class="b2" style="margin-top:12px;flex:1">${desc}</div>
+          <div style="margin-top:auto;padding-top:14px"><a class="viz-pill" href="${link}" target="_blank" rel="noopener noreferrer">${linkTxt}</a></div>
+          <div class="cmd-box" style="margin-top:14px;min-height:190px">
             <div class="term">${termHtml}</div>
           </div>`;
         A(c, 'up', 0.1 + i * 0.08, { dur: 0.4 });

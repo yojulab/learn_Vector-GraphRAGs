@@ -200,5 +200,17 @@
     A(right, 'up', 0.22, { dur: 0.45 });
   }
 
-  window.UI = { place, box, text, title, card, win, chip, esc, buildLabSlide };
+  function abbr(parent, pairs, o = {}) {
+    if (!pairs || !pairs.length) return null;
+    const bar = h('div', 'abbr-bar' + (o.noChrome ? ' no-chrome' : ''), parent);
+    bar.setAttribute('role', 'note');
+    bar.setAttribute('aria-label', '영문 약자 전체 표기');
+    const itemsHtml = pairs
+      .map(([k, v]) => `<span class="abbr-item"><b>${esc(k)}</b>${esc(v)}</span>`)
+      .join('');
+    bar.innerHTML = `<span class="abbr-tag">Terms</span>${itemsHtml}`;
+    return bar;
+  }
+
+  window.UI = { place, box, text, title, card, win, chip, abbr, esc, buildLabSlide };
 })();

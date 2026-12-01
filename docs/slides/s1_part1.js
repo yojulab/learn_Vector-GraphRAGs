@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, win } = UI;
+  const { title, card, win, abbr } = UI;
 
   // Ch.01: 환경 구성 & Any-AI
   DECK.slide({
@@ -43,6 +43,12 @@
 <span class="p">$</span>python chapters/ch01_env_and_rag_architecture/02_healthcheck_stack.py
 <span class="p">$</span>python chapters/ch01_env_and_rag_architecture/04_visualize_demo.py   <span class="o"># → datas/viz/ch01_stack_matrix.html 생성</span></div>`;
       A(w.el, 'up', 0.28, { dur: 0.4 });
+
+      abbr(el, [
+        ['APOC', 'Awesome Procedures on Cypher'],
+        ['vLLM', 'Virtual Large Language Model'],
+        ['API', 'Application Programming Interface'],
+      ]);
     },
   });
 
@@ -80,6 +86,10 @@
           • <b>PCA 3D 시각화:</b> 인간 군집 vs 혈귀 군집이 공간상에서 자연스럽게 분리됨을 직관 확인
         </div>`;
       A(c2, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['PCA', 'Principal Component Analysis'],
+      ]);
     },
   });
 
@@ -115,6 +125,10 @@
       const right = card(el, { x: 750, y: 215, w: 1070, h: 740, pad: 14 });
       right.innerHTML = `<iframe class="viz-frame" src="viz/ch02_3d_vector_space.html" title="Ch.02 3D 의미 벡터 공간 Plotly 시각화" loading="lazy"></iframe>`;
       A(right, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['L2', 'Euclidean Distance (L2 Norm)'],
+      ]);
     },
   });
 
@@ -152,6 +166,11 @@
           • <b>PostgreSQL 통합:</b> 별도 VectorDB 없이 <code>pgvector</code> / 관계형 테이블과 함께 운영
         </div>`;
       A(c2, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['KNN', 'K-Nearest Neighbors'],
+        ['HNSW', 'Hierarchical Navigable Small World'],
+      ]);
     },
   });
 
@@ -189,6 +208,11 @@
 <span class="p">$</span>python chapters/ch03_chunking_and_vector_indexing/03_vector_index_pinecone_pgvector.py
 <span class="p">$</span>python chapters/ch03_chunking_and_vector_indexing/04_visualize_demo.py   <span class="o"># → ch03_chunk_boundaries.html</span></div>`;
       A(w.el, 'up', 0.22, { dur: 0.4 });
+
+      abbr(el, [
+        ['ANN', 'Approximate Nearest Neighbor'],
+        ['CSV', 'Comma-Separated Values'],
+      ]);
     },
   });
 })();

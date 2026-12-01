@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, win } = UI;
+  const { title, card, win, abbr } = UI;
 
   const SHEET_URL = 'https://docs.google.com/spreadsheets/d/11UWsztNUAzAsCmcY5xHck7ts5f2qiOfHCbv2g5KcCpM/edit?usp=sharing';
   const REPO_URL = 'https://github.com/yojulab/learn_Vector-GraphRAGs';
@@ -42,6 +42,12 @@
           • <b>온라인 피드백 환류:</b> 사용자 교정 답변을 <code>feedback_candidates.jsonl</code>로 수집해 다음 사이클 Golden Set에 자동 편입
         </div>`;
       A(c2, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['PoC', 'Proof of Concept'],
+        ['LLMOps', 'Large Language Model Operations'],
+        ['Stdio', 'Standard Input / Output'],
+      ]);
     },
   });
 
@@ -86,6 +92,12 @@
 <span class="p">$</span>python chapters/ch18_fastapi_mcp_serving_and_feedback_loop/02_mcp_graphdb_server.py --test
 <span class="o"># GitHub: ${REPO_URL} | Web PPT: ${PAGES_URL} | 시트: ${SHEET_URL}</span></div>`;
       A(w.el, 'up', 0.28, { dur: 0.4 });
+
+      abbr(el, [
+        ['E2E', 'End-to-End'],
+        ['UI', 'User Interface'],
+        ['JSONL', 'JSON Lines'],
+      ]);
     },
   });
 

@@ -1,5 +1,5 @@
 (function () {
-  const { title, card, win } = UI;
+  const { title, card, win, abbr } = UI;
 
   // Ch.14~16 원리 & 개선 사항
   DECK.slide({
@@ -39,6 +39,10 @@
           • <b>v1~v4 정량 입증:</b> 멀티홉·집계에서 v1(0.25/0.10) &rarr; v3 Neo4j(0.92/0.95) · v4 AGE(0.88/0.93) 도약 확인
         </div>`;
       A(c2, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['PII', 'Personally Identifiable Information'],
+      ]);
     },
   });
 
@@ -84,6 +88,10 @@
 <span class="p">$</span>python chapters/ch15_langgraph_trajectory_and_llm_judge/01_deterministic_guardrails.py
 <span class="p">$</span>python chapters/ch15_langgraph_trajectory_and_llm_judge/03_layer4_llm_as_a_judge.py</div>`;
       A(w.el, 'up', 0.28, { dur: 0.4 });
+
+      abbr(el, [
+        ['KG', 'Knowledge Graph'],
+      ]);
     },
   });
 

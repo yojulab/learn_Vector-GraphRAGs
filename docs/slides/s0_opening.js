@@ -1,6 +1,6 @@
 (function () {
   const { h } = DECK;
-  const { title, card, win, chip } = UI;
+  const { title, card, win, chip, abbr } = UI;
 
   const SHEET_URL = 'https://docs.google.com/spreadsheets/d/11UWsztNUAzAsCmcY5xHck7ts5f2qiOfHCbv2g5KcCpM/edit?usp=sharing';
   const REPO_URL = 'https://github.com/yojulab/learn_Vector-GraphRAGs';
@@ -49,6 +49,13 @@
 <span class="p">$</span>cp .env.local.example .env.local && cd dockers && ./run.sh --profile core --profile neo4j --profile app up -d
 <span class="o"># 웹 PPT 단축키: → / Space(다음) · ←(이전) · O(전체 목차) · P(발표자 창) · F(전체 화면) · Home(${PAGES_URL})</span></div>`;
       A(w.el, 'up', 0.28, { dur: 0.5 });
+
+      abbr(el, [
+        ['RAG', 'Retrieval-Augmented Generation'],
+        ['CRAG', 'Corrective RAG'],
+        ['AGE', 'A Graph Extension'],
+        ['QR', 'Quick Response'],
+      ], { noChrome: true });
     },
   });
 
@@ -86,6 +93,17 @@
       <div class="b2" style="margin-top:16px">• <b>Any-AI 인터페이스:</b> <code>AI_PROVIDER=ollama | openai | anthropic | gemini | offline</code> 설정만으로 전 챕터 모델 교체<br>
       • <b>경량 Docker 프로파일:</b> 16GB RAM 기준으로 <code>core</code>(PostgreSQL+AGE), <code>neo4j</code>, <code>obs</code>(LangFuse), <code>ollama</code> 선택 기동</div>`;
       A(bot, 'up', 0.42, { dur: 0.4 });
+
+      abbr(el, [
+        ['EDD', 'Evaluation-Driven Development'],
+        ['BM25', 'Best Matching 25'],
+        ['RRF', 'Reciprocal Rank Fusion'],
+        ['HyDE', 'Hypothetical Document Embeddings'],
+        ['LPG', 'Labeled Property Graph'],
+        ['CI', 'Continuous Integration'],
+        ['MCP', 'Model Context Protocol'],
+        ['RAM', 'Random Access Memory'],
+      ]);
     },
   });
 })();

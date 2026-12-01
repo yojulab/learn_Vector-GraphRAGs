@@ -1,5 +1,5 @@
 (function () {
-  const { title, card } = UI;
+  const { title, card, abbr } = UI;
 
   // Ch.10 원리 & 개선 사항
   DECK.slide({
@@ -109,6 +109,11 @@
           • <b>Ch.13 라우터 &amp; Self-Healing:</b> <code>vector/graph/hybrid/abstain</code> 동적 분기 후 Cypher 오류 시 스키마 기반 자동 수정 재실행
         </div>`;
       A(c2, 'up', 0.18, { dur: 0.4 });
+
+      abbr(el, [
+        ['RDB', 'Relational Database'],
+        ['SQL', 'Structured Query Language'],
+      ]);
     },
   });
 
