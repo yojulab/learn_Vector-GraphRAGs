@@ -1,4 +1,4 @@
-"""Ch.10 시각화: Master-Slave 인터랙티브 LPG 지식그래프 (DEMO Not DB · 한글 Rule-Based 검색 + 예제 3개 + Cypher)."""
+"""Ch.10 시각화: Master-Slave 인터랙티브 LPG 지식그래프 (DEMO Not DB · 한글 Rule-Based 검색 + 즉시 서브그래프 필터링)."""
 
 from __future__ import annotations
 
@@ -61,7 +61,8 @@ def main() -> Path:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ch.10 Master-Slave 인터랙티브 LPG 지식그래프 (DEMO · Rule-Based)</title>
-  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js"></script>
   <style>
     * {{ box-sizing: border-box; }}
     html, body {{
@@ -77,16 +78,21 @@ def main() -> Path:
     .layout {{
       display: grid;
       grid-template-columns: minmax(0, 1.55fr) minmax(350px, 0.95fr);
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
     }}
     .master {{
       position: relative;
+      width: 100%;
       height: 100%;
+      min-height: 460px;
       background: #0f172a;
       border-right: 1px solid #26344f;
+      overflow: hidden;
     }}
     #kg-canvas {{
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
     }}
@@ -108,7 +114,7 @@ def main() -> Path:
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(15, 23, 42, 0.90);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 6px 10px;
@@ -117,6 +123,7 @@ def main() -> Path:
     }}
     .dot-h {{ width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; display: inline-block; }}
     .dot-d {{ width: 10px; height: 10px; border-radius: 50%; background: #f87171; display: inline-block; }}
+    .dot-s {{ width: 10px; height: 10px; border-radius: 50%; background: #fbbf24; display: inline-block; }}
     .ctrl-btn {{
       background: #1e293b;
       color: #e2e8f0;
@@ -298,13 +305,13 @@ def main() -> Path:
         <div class="master-pill">
           <span class="dot-h"></span> 인간 (13)
           <span class="dot-d" style="margin-left:6px"></span> 혈귀 (6)
-          <span style="color:#94a3b8;margin-left:6px">| 노드 클릭 시 1-Hop 탐색</span>
+          <span class="dot-s" style="margin-left:6px"></span> 기준(Seed) 노드
         </div>
         <div class="ctrl-group">
-          <span id="physics-status" style="color:#94a3b8">안정화 계산 중...</span>
+          <span id="physics-status" style="color:#94a3b8">레이아웃 고정</span>
           <button id="toggle-physics" class="ctrl-btn primary" type="button" onclick="togglePhysics()">물리 재개</button>
-          <button class="ctrl-btn" type="button" onclick="network.fit({{animation:true}})">화면 맞춤</button>
-          <button class="ctrl-btn" type="button" onclick="resetGraph()">전체 초기화</button>
+          <button class="ctrl-btn" type="button" onclick="fitCanvas()">화면 맞춤</button>
+          <button class="ctrl-btn" type="button" onclick="resetGraph()">전체 보기</button>
         </div>
       </div>
       <div id="kg-canvas"></div>
@@ -328,7 +335,7 @@ def main() -> Path:
           <button class="ctrl-btn" type="button" onclick="resetGraph()">초기화</button>
         </div>
         <div id="rule-trace" class="rule-trace">
-          <b>적용 규칙(Rule):</b> 전체 그래프 표시 (한글 키워드 입력 시 인물/라벨/관계 규칙이 자동 매핑됩니다)
+          <b>적용 규칙(Rule):</b> 전체 그래프 표시 (한글 키워드 입력 시 매칭 노드·엣지만 Master에 분리 표시)
         </div>
       </div>
 
@@ -391,9 +398,9 @@ LIMIT 50;</pre>
       {{ name: '조우/지인', types: ['KNOWS', 'ENCOUNTERS'], keywords: ['만나', '조우', '지인', '알고'] }},
     ];
 
-    // 인물 별칭(짧은 이름 포함) 자동 생성
+    const SHARED_SURNAMES = new Set(['카마도']);
     const ENTITY_RULES = RAW_NODES.map(n => {{
-      const parts = n.label.split(' ').filter(p => p.length >= 2);
+      const parts = n.label.split(' ').filter(p => p.length >= 2 && !SHARED_SURNAMES.has(p));
       const aliases = Array.from(new Set([n.label, ...parts]));
       return {{ id: n.id, name: n.label, group: n.group, aliases }};
     }});
@@ -404,42 +411,61 @@ LIMIT 50;</pre>
       3: '훈련·수련·지도로 이어진 사제 관계도는?',
     }};
 
-    function baseNodeStyle(n, active = true) {{
-      const isHuman = n.group === '인간';
-      if (!active) {{
-        return {{
-          id: n.id,
-          label: n.label,
-          title: n.title,
-          color: {{ background: '#1e293b', border: '#334155' }},
-          font: {{ color: '#475569', size: 12 }},
-          size: 14,
-        }};
+    // 결정론적 방사형(Radial) 좌표 배치: 검색 결과 서브그래프가 겹치지 않고 즉시 선명하게 표시됨
+    function computeRadialPositions(nodeList, seedSet) {{
+      const pos = {{}};
+      const seeds = nodeList.filter(n => seedSet.has(n.id));
+      const others = nodeList.filter(n => !seedSet.has(n.id));
+
+      if (seeds.length === 1 && others.length > 0) {{
+        pos[seeds[0].id] = {{ x: 0, y: 0 }};
+        const r = Math.max(240, others.length * 24);
+        others.forEach((n, i) => {{
+          const angle = (2 * Math.PI * i) / others.length - Math.PI / 2;
+          pos[n.id] = {{ x: Math.round(r * Math.cos(angle)), y: Math.round(r * Math.sin(angle)) }};
+        }});
+      }} else if (seeds.length > 1 && others.length > 0) {{
+        const rIn = Math.max(150, seeds.length * 28);
+        seeds.forEach((n, i) => {{
+          const angle = (2 * Math.PI * i) / seeds.length - Math.PI / 2;
+          pos[n.id] = {{ x: Math.round(rIn * Math.cos(angle)), y: Math.round(rIn * Math.sin(angle)) }};
+        }});
+        const rOut = rIn + 190;
+        others.forEach((n, i) => {{
+          const angle = (2 * Math.PI * i) / others.length - Math.PI / 2;
+          pos[n.id] = {{ x: Math.round(rOut * Math.cos(angle)), y: Math.round(rOut * Math.sin(angle)) }};
+        }});
+      }} else {{
+        const r = Math.max(260, nodeList.length * 20);
+        nodeList.forEach((n, i) => {{
+          const angle = (2 * Math.PI * i) / Math.max(1, nodeList.length) - Math.PI / 2;
+          pos[n.id] = {{ x: Math.round(r * Math.cos(angle)), y: Math.round(r * Math.sin(angle)) }};
+        }});
       }}
+      return pos;
+    }}
+
+    function buildVisNode(n, isSeed, xy) {{
+      const isHuman = n.group === '인간';
       return {{
         id: n.id,
         label: n.label,
         title: n.title,
-        color: isHuman
-          ? {{ background: '#38bdf8', border: '#bae6fd', highlight: {{ background: '#7dd3fc', border: '#ffffff' }} }}
-          : {{ background: '#f87171', border: '#fecaca', highlight: {{ background: '#fca5a5', border: '#ffffff' }} }},
-        font: {{ color: '#f8fafc', size: 14, strokeWidth: 2, strokeColor: '#0f172a' }},
-        size: 20,
+        shape: 'dot',
+        x: xy.x,
+        y: xy.y,
+        size: isSeed ? 26 : 19,
+        borderWidth: isSeed ? 3.5 : 2,
+        color: isSeed
+          ? {{ background: '#fbbf24', border: '#ffffff', highlight: {{ background: '#fde047', border: '#ffffff' }} }}
+          : (isHuman
+              ? {{ background: '#38bdf8', border: '#bae6fd', highlight: {{ background: '#7dd3fc', border: '#ffffff' }} }}
+              : {{ background: '#f87171', border: '#fecaca', highlight: {{ background: '#fca5a5', border: '#ffffff' }} }}),
+        font: {{ color: '#f8fafc', size: isSeed ? 15 : 13, strokeWidth: 3, strokeColor: '#0f172a' }},
       }};
     }}
 
-    function baseEdgeStyle(e, active = true) {{
-      if (!active) {{
-        return {{
-          id: e.id,
-          from: e.from,
-          to: e.to,
-          label: '',
-          arrows: 'to',
-          color: {{ color: 'rgba(71, 85, 105, 0.14)' }},
-          width: 1,
-        }};
-      }}
+    function buildVisEdge(e, isFiltered) {{
       return {{
         id: e.id,
         from: e.from,
@@ -447,51 +473,79 @@ LIMIT 50;</pre>
         label: e.type,
         title: e.from_name + ' -[' + e.type + ']-> ' + e.to_name + (e.episode ? ' (Ep.' + e.episode + ')' : ''),
         arrows: 'to',
-        color: {{ color: '#64748b', highlight: '#fbbf24' }},
-        font: {{ color: '#cbd5e1', size: 10, align: 'middle', strokeWidth: 2, strokeColor: '#0f172a' }},
-        width: 1.6,
+        smooth: {{ enabled: true, type: 'curvedCW', roundness: 0.14 }},
+        color: isFiltered
+          ? {{ color: '#fbbf24', highlight: '#38bdf8', hover: '#7dd3fc' }}
+          : {{ color: 'rgba(148, 163, 184, 0.35)', highlight: '#fbbf24', hover: '#38bdf8' }},
+        font: {{
+          color: isFiltered ? '#fde68a' : '#94a3b8',
+          size: isFiltered ? 11 : 9,
+          align: 'middle',
+          strokeWidth: 2.5,
+          strokeColor: '#0f172a',
+        }},
+        width: isFiltered ? 2.4 : 1.1,
       }};
     }}
 
-    const nodesDS = new vis.DataSet(RAW_NODES.map(n => baseNodeStyle(n, true)));
-    const edgesDS = new vis.DataSet(RAW_EDGES.map(e => baseEdgeStyle(e, true)));
-
-    const network = new vis.Network(
-      document.getElementById('kg-canvas'),
-      {{ nodes: nodesDS, edges: edgesDS }},
-      {{
-        physics: {{
-          enabled: true,
-          barnesHut: {{
-            gravitationalConstant: -5200,
-            centralGravity: 0.25,
-            springLength: 175,
-            springConstant: 0.04,
-            damping: 0.45,
-            avoidOverlap: 0.65,
-          }},
-          stabilization: {{ enabled: true, iterations: 220, updateInterval: 25, fit: true }},
-        }},
-        interaction: {{ hover: true, tooltipDelay: 120, navigationButtons: true }},
-      }}
-    );
-
+    const nodesDS = new vis.DataSet([]);
+    const edgesDS = new vis.DataSet([]);
+    let network = null;
     let physicsRunning = false;
+
+    function initNetwork() {{
+      if (typeof vis === 'undefined') {{
+        document.getElementById('kg-canvas').innerHTML =
+          '<div style="padding:28px;color:#fca5a5;font-size:14px">⚠ vis-network 스크립트를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 새로고침해 주세요.</div>';
+        return;
+      }}
+      network = new vis.Network(
+        document.getElementById('kg-canvas'),
+        {{ nodes: nodesDS, edges: edgesDS }},
+        {{
+          physics: {{
+            enabled: false,
+            barnesHut: {{
+              gravitationalConstant: -4500,
+              centralGravity: 0.25,
+              springLength: 185,
+              springConstant: 0.04,
+              damping: 0.45,
+              avoidOverlap: 0.7,
+            }},
+          }},
+          interaction: {{ hover: true, tooltipDelay: 100, navigationButtons: true }},
+        }}
+      );
+
+      network.on('click', (params) => {{
+        if (params.nodes && params.nodes.length === 1) {{
+          clearPresetActive();
+          const nid = params.nodes[0];
+          const node = RAW_NODES.find(n => n.id === nid);
+          if (node) {{
+            document.getElementById('kg-search').value = node.label;
+            runRuleSearch();
+          }}
+        }}
+      }});
+    }}
+
+    function fitCanvas() {{
+      if (network) network.fit({{ animation: {{ duration: 320, easingFunction: 'easeInOutQuad' }} }});
+    }}
+
     function updatePhysicsUI() {{
       document.getElementById('physics-status').textContent = physicsRunning ? '물리 활성' : '레이아웃 고정';
       document.getElementById('toggle-physics').textContent = physicsRunning ? '정지(고정)' : '물리 재개';
     }}
+
     function togglePhysics() {{
+      if (!network) return;
       physicsRunning = !physicsRunning;
       network.setOptions({{ physics: {{ enabled: physicsRunning }} }});
       updatePhysicsUI();
     }}
-    network.once('stabilizationIterationsDone', () => {{
-      physicsRunning = false;
-      network.setOptions({{ physics: {{ enabled: false }} }});
-      network.fit();
-      updatePhysicsUI();
-    }});
 
     function clearPresetActive() {{
       [1, 2, 3].forEach(i => document.getElementById('preset-' + i).classList.remove('active'));
@@ -523,31 +577,20 @@ LIMIT 50;</pre>
       }};
     }}
 
-    function applyFilter(matchedNodeIds, matchedEdges, cypherText, modeLabel, ruleDesc) {{
+    function renderSubgraph(matchedNodeIds, seedNodeIds, matchedEdges, cypherText, modeLabel, ruleDesc, isFiltered) {{
       const nodeSet = new Set(matchedNodeIds);
-      const edgeSet = new Set(matchedEdges.map(e => e.id));
+      const seedSet = new Set(seedNodeIds);
+      const displayNodes = RAW_NODES.filter(n => nodeSet.has(n.id));
+      const positions = computeRadialPositions(displayNodes, seedSet);
 
-      nodesDS.update(RAW_NODES.map(n => {{
-        const on = nodeSet.has(n.id);
-        const st = baseNodeStyle(n, on);
-        if (on && nodeSet.size < RAW_NODES.length) {{
-          st.size = 24;
-        }}
-        return st;
-      }}));
-      edgesDS.update(RAW_EDGES.map(e => {{
-        const on = edgeSet.has(e.id);
-        const st = baseEdgeStyle(e, on);
-        if (on && edgeSet.size < RAW_EDGES.length) {{
-          st.color = {{ color: '#fbbf24', highlight: '#38bdf8' }};
-          st.width = 2.6;
-        }}
-        return st;
-      }}));
+      nodesDS.clear();
+      edgesDS.clear();
+      nodesDS.add(displayNodes.map(n => buildVisNode(n, isFiltered && seedSet.has(n.id), positions[n.id])));
+      edgesDS.add(matchedEdges.map(e => buildVisEdge(e, isFiltered)));
 
       document.getElementById('cypher-code').textContent = cypherText;
       document.getElementById('rule-trace').innerHTML = '<b>적용 규칙(Rule):</b> ' + ruleDesc;
-      document.getElementById('stat-nodes').textContent = `노드 ${{nodeSet.size}} / ${{RAW_NODES.length}}`;
+      document.getElementById('stat-nodes').textContent = `노드 ${{displayNodes.length}} / ${{RAW_NODES.length}}`;
       document.getElementById('stat-edges').textContent = `간선 ${{matchedEdges.length}} / ${{RAW_EDGES.length}}`;
       document.getElementById('stat-mode').textContent = modeLabel;
 
@@ -564,15 +607,14 @@ LIMIT 50;</pre>
         ).join('');
       }}
 
-      if (nodeSet.size > 0 && nodeSet.size < RAW_NODES.length) {{
-        network.fit({{ nodes: Array.from(nodeSet), animation: {{ duration: 450 }} }});
-      }} else {{
-        network.fit({{ animation: {{ duration: 450 }} }});
+      if (network) {{
+        setTimeout(() => network.fit({{ animation: {{ duration: 300 }} }}), 40);
       }}
     }}
 
     function focusPair(id1, id2) {{
-      network.fit({{ nodes: [id1, id2], animation: {{ duration: 350 }} }});
+      if (!network) return;
+      network.fit({{ nodes: [id1, id2], animation: {{ duration: 300 }} }});
       network.selectNodes([id1, id2]);
     }}
 
@@ -632,13 +674,12 @@ LIMIT 50;</pre>
         const relExpr = parsed.relTypes.join('|');
         cypher = `MATCH (a)-[r:${{relExpr}}]->(b)\nRETURN a.name AS source, type(r) AS rel, b.name AS target\nLIMIT 25;`;
       }} else {{
-        // 규칙 미매칭 시 안전 안내
         traceParts.push('매칭된 규칙 없음 (인물명·혈귀/인간·보호/전투/훈련 등 입력)');
         cypher = `// 매칭된 Rule 없음: '${{raw}}'\nMATCH (a)-[r]-(b)\nWHERE a.name CONTAINS '${{raw}}'\nRETURN a.name, type(r), b.name\nLIMIT 20;`;
       }}
 
       const modeText = presetNum ? `예제 ${{presetNum}} (Rule)` : 'Rule-Based 검색';
-      applyFilter(finalNodes, matchedEdges, cypher, modeText, traceParts.join(' + '));
+      renderSubgraph(finalNodes, seedIds, matchedEdges, cypher, modeText, traceParts.join(' + '), true);
     }}
 
     function runPreset(num) {{
@@ -651,24 +692,16 @@ LIMIT 50;</pre>
     function resetGraph() {{
       clearPresetActive();
       document.getElementById('kg-search').value = '';
-      applyFilter(
+      renderSubgraph(
         RAW_NODES.map(n => n.id),
+        [],
         RAW_EDGES,
         `MATCH (a)-[r]->(b)\nRETURN a.name AS source, type(r) AS rel, b.name AS target\nLIMIT 50;`,
         '전체 보기',
-        '전체 그래프 표시 (한글 키워드 입력 시 인물/라벨/관계 규칙이 자동 매핑됩니다)'
+        '전체 그래프 표시 (한글 키워드 입력 시 매칭 노드·엣지만 Master에 분리 표시)',
+        false
       );
     }}
-
-    network.on('click', (params) => {{
-      if (params.nodes && params.nodes.length === 1) {{
-        clearPresetActive();
-        const nid = params.nodes[0];
-        const node = RAW_NODES.find(n => n.id === nid);
-        document.getElementById('kg-search').value = node.label;
-        runRuleSearch();
-      }}
-    }});
 
     document.getElementById('kg-search').addEventListener('keydown', (ev) => {{
       if (ev.key === 'Enter') runRuleSearch();
@@ -682,6 +715,7 @@ LIMIT 50;</pre>
       setTimeout(() => {{ btn.textContent = prev; }}, 1200);
     }}
 
+    initNetwork();
     resetGraph();
   </script>
 </body>
@@ -696,7 +730,7 @@ LIMIT 50;</pre>
             ["Nodes", len(nodes)],
             ["Total Relationships", len(rels)],
             ["Unique Edge Triples", len(unique_edges)],
-            ["Interactive UI", "Master-Slave DEMO (Not DB) + Korean Rule-Based Search + 3 Presets"],
+            ["Interactive UI", "Master-Slave DEMO (Not DB) + Instant Radial Subgraph Filtering"],
         ],
     )
     visualizer.render_cli_panel("HTML Saved", str(out_path))
