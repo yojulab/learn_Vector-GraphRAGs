@@ -2,23 +2,143 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <title>Ch.18 FastAPI · MCP 서빙 &amp; 피드백 환류 대시보드</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.18 FastAPI · Read-Only MCP 서빙 &amp; 피드백 환류 대시보드</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
-    h1 { color: #38bdf8; margin-bottom: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
-    th { background: #0f172a; color: #7dd3fc; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 24px 28px 36px;
+      background: #0b1120;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    h2, h3 { color: #f8fafc; margin: 0 0 10px; }
+    .subtitle { color: #94a3b8; margin: 0 0 20px; font-size: 14.5px; }
+    .card {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.7);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .k-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 20px; font-weight: 800; color: #f8fafc; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge-ok { background: rgba(74, 222, 128, 0.14); color: #4ade80; border-color: rgba(74, 222, 128, 0.38); }
+    .badge-warn { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.38); }
+    .badge-bad { background: rgba(248, 113, 113, 0.15); color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+    .callout {
+      background: rgba(16, 185, 129, 0.10);
+      border-left: 4px solid #10b981;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #d1fae5;
+    }
+    .callout b { color: #6ee7b7; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border: 1px solid #26344f; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
     .ok { color: #4ade80; font-weight: 700; }
     .warn { color: #fbbf24; font-weight: 700; }
     .bad { color: #f87171; font-weight: 700; }
     .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      color: #bae6fd;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover, .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
-  <h1>Ch.18 FastAPI · MCP 서빙 &amp; 피드백 환류 대시보드</h1>
-  <div class="card"><table><tr><th>컴포넌트</th><th>모듈 / 파일</th><th>역할</th></tr><tr><td><b>FastAPI Server</b></td><td><code>01_fastapi_agent_server.py</code></td><td>Track A(Neo4j) / Track B(AGE) REST API</td></tr><tr><td><b>MCP GraphDB Server</b></td><td><code>02_mcp_graphdb_server.py</code></td><td>Read-Only Cypher &amp; DB Inspector Stdio Tools</td></tr><tr><td><b>Feedback Loop</b></td><td><code>feedback_candidates.jsonl (0건)</code></td><td>사용자 오답 교정 → Golden Dataset 환류</td></tr></table></div>
+  <div class="wrap">
+    <h1>Ch.18 FastAPI · Read-Only MCP 서빙 &amp; 피드백 환류 대시보드</h1>
+    <p class="subtitle">운영 서빙, 안전한 에이전트 도구 격리, 온라인 피드백의 Golden Dataset 환류 구조</p>
+    
+  <div class="callout">
+    <b>💡 프로덕션 닫힌 순환(Closed-Loop LLMOps):</b>
+    서빙은 끝이 아니라 시작입니다. <b>FastAPI</b>로 Track A/B를 통합 제공하고, <b>Read-Only MCP</b>로 외부 AI 에이전트의 쓰기 위험을 차단하며,
+    운영 중 수집된 사용자 교정 답변은 <code>feedback_candidates.jsonl</code>을 거쳐 <b>Ch.14 Golden Dataset &rarr; Ch.17 CI 회귀 게이트</b>로 자동 환류됩니다.
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="k-label">REST API Track</div><div class="k-val ok">Dual-Track</div><div class="k-sub">Neo4j(v3) + AGE(v4)</div></div>
+    <div class="kpi"><div class="k-label">MCP Read-Only Tools</div><div class="k-val">6 Tools</div><div class="k-sub">DELETE/MERGE 원천 차단</div></div>
+    <div class="kpi"><div class="k-label">수집된 피드백 후보</div><div class="k-val warn">0건</div><div class="k-sub">feedback_candidates.jsonl</div></div>
+    <div class="kpi"><div class="k-label">CI 회귀 게이트 연동</div><div class="k-val ok">Active</div><div class="k-sub">Faithfulness ≥ 0.80</div></div>
+  </div>
+  <div class="card">
+    <h3>프로덕션 서빙 &amp; 환류 컴포넌트</h3>
+    <table>
+      <thead><tr><th>컴포넌트</th><th>모듈 / 산출물</th><th>역할</th></tr></thead>
+      <tbody><tr><td><b>FastAPI Server</b></td><td><code>01_fastapi_agent_server.py</code></td><td>Track A(Neo4j) / Track B(AGE) 통합 REST API 서빙</td></tr><tr><td><b>MCP GraphDB Server</b></td><td><code>02_mcp_graphdb_server.py</code></td><td>Read-Only Cypher &amp; DB 상태 점검 Stdio 도구 6종</td></tr><tr><td><b>Online Feedback Loop</b></td><td><code>feedback_candidates.jsonl (0건)</code></td><td>사용자 오답 교정 내역을 다음 사이클 Golden Set으로 환류</td></tr></tbody>
+    </table>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>FastAPI 질의 테스트 예시</h3>
+      <pre>curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"query": "탄지로의 스승 우로코다키의 또 다른 제자는?", "track": "neo4j"}'</pre>
+    </div>
+    <div class="card">
+      <h3>MCP GraphDB Read-Only 자가 검증</h3>
+      <pre>python chapters/ch18_fastapi_mcp_serving_and_feedback_loop/02_mcp_graphdb_server.py --test
+# check_all_dbs_status, inspect_neo4j_schema, run_readonly_cypher 등 6종 검증</pre>
+    </div>
+  </div>
+  </div>
 </body>
 </html>

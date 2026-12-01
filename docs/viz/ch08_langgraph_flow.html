@@ -2,53 +2,157 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <title>Ch.08 LangGraph 조건부 라우팅 &amp; 순환 루프</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.08 LangGraph 조건부 라우팅 &amp; 순환 루프 시각화</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
-    h1 { color: #38bdf8; margin-bottom: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
-    th { background: #0f172a; color: #7dd3fc; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 24px 28px 36px;
+      background: #0b1120;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    h2, h3 { color: #f8fafc; margin: 0 0 10px; }
+    .subtitle { color: #94a3b8; margin: 0 0 20px; font-size: 14.5px; }
+    .card {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.7);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .k-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 20px; font-weight: 800; color: #f8fafc; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge-ok { background: rgba(74, 222, 128, 0.14); color: #4ade80; border-color: rgba(74, 222, 128, 0.38); }
+    .badge-warn { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.38); }
+    .badge-bad { background: rgba(248, 113, 113, 0.15); color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+    .callout {
+      background: rgba(16, 185, 129, 0.10);
+      border-left: 4px solid #10b981;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #d1fae5;
+    }
+    .callout b { color: #6ee7b7; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border: 1px solid #26344f; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
     .ok { color: #4ade80; font-weight: 700; }
     .warn { color: #fbbf24; font-weight: 700; }
     .bad { color: #f87171; font-weight: 700; }
     .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      color: #bae6fd;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover, .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
-  <h1>Ch.08 LangGraph 조건부 라우팅 &amp; 순환 루프</h1>
+  <div class="wrap">
+    <h1>Ch.08 LangGraph 조건부 라우팅 &amp; 순환 루프 시각화</h1>
+    <p class="subtitle">LangGraph graph.get_graph().draw_mermaid() 실시간 추출 토폴로지</p>
+    
   
+  <div class="callout">
+    <b>💡 왜 정적 LCEL 체인 대신 LangGraph StateGraph를 쓰는가?</b>
+    단방향 체인은 검색이 실패해도 그대로 오답을 생성하지만, <b>StateGraph + Conditional Edge</b>는
+    검색 적합성을 검사하고 부족할 경우 <code>rewrite &rarr; retrieve</code> 순환 루프를 최대 <code>max_attempts</code>회까지 스스로 재시도합니다.
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="k-label">입력 질의</div><div class="k-val" style="font-size:15px">탄지로의 스승 우로코다키의 또 다른 제자는?</div></div>
+    <div class="kpi"><div class="k-label">선택된 Route</div><div class="k-val ok">graph</div><div class="k-sub">관계 추론 분기</div></div>
+    <div class="kpi"><div class="k-label">시도 횟수 (Attempts)</div><div class="k-val">1 / 2</div><div class="k-sub">무한 루프 가드 적용</div></div>
+    <div class="kpi"><div class="k-label">근거 확보 (context_found)</div><div class="k-val ok">True</div></div>
+  </div>
   <div class="card">
-    <p>LangGraph graph.get_graph().draw_mermaid() 실시간 추출 결과</p>
-    <pre class="mermaid">---
-config:
-  flowchart:
-    curve: linear
----
-graph TD;
-	__start__([&lt;p&gt;__start__&lt;/p&gt;]):::first
-	classify(classify)
-	retrieve(retrieve)
-	rewrite(rewrite)
-	generate(generate)
-	__end__([&lt;p&gt;__end__&lt;/p&gt;]):::last
-	__start__ --&gt; classify;
-	classify --&gt; retrieve;
-	retrieve -.-&gt; generate;
-	retrieve -.-&gt; rewrite;
-	rewrite --&gt; retrieve;
-	generate --&gt; __end__;
-	classDef default fill:#f2f0ff,line-height:1.2
-	classDef first fill-opacity:0
-	classDef last fill:#bfb6fc
-</pre>
+    <h3>실행 최종 상태(Final State) &amp; 패턴 비교</h3>
+    <table>
+      <thead><tr><th>비교 항목</th><th>정적 LCEL 체인 (Before)</th><th>LangGraph StateGraph (After)</th></tr></thead>
+      <tbody>
+        <tr><td>흐름 제어</td><td>직선 단방향 (<code>A | B | C</code>)</td><td><b>조건부 분기 &amp; 순환 루프</b> (<code>add_conditional_edges</code>)</td></tr>
+        <tr><td>실패 복구</td><td>검색 실패 시 환각 답변 출력</td><td><code>rewrite_query</code> 후 재검색 자동 복구</td></tr>
+        <tr><td>대화 기억</td><td>외부 수동 관리 필요</td><td><code>MemorySaver</code> Checkpointer (<code>thread_id</code>별 자동 저장)</td></tr>
+      </tbody>
+    </table>
+    <pre style="margin-top:12px">Final Answer: [Graph Route] 우로코다키 사콘지의 제자: 카마도 탄지로, 사비토, 마코모, 토미오카 기유</pre>
+  </div>
+  <div class="card">
+    <h3>아키텍처 / 흐름 다이어그램</h3>
+    <p style="color:#94a3b8;font-size:13.5px;margin-top:0">LangGraph graph.get_graph().draw_mermaid() 실시간 추출 토폴로지</p>
+    <div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:16px;overflow-x:auto">
+      <pre class="mermaid" style="background:transparent;border:none;padding:0;margin:0">graph TD
+  __start__([__start__]) --&gt; classify
+  classify --&gt; retrieve_graph
+  classify --&gt; retrieve_vector
+  retrieve_graph --&gt; grade_documents
+  retrieve_vector --&gt; grade_documents
+  grade_documents -. insufficient .-&gt; rewrite_query
+  rewrite_query --&gt; retrieve_graph
+  grade_documents -. sufficient .-&gt; generate
+  generate --&gt; __end__([__end__])</pre>
+    </div>
   </div>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({ startOnLoad: true, theme: 'dark' });
   </script>
 
+  </div>
 </body>
 </html>

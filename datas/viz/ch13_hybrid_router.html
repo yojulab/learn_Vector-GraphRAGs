@@ -2,30 +2,148 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <title>Ch.13 동적 라우터 &amp; Self-Healing Cypher</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.13 동적 의도 라우터 &amp; Self-Healing Cypher 시뮬레이터</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
-    h1 { color: #38bdf8; margin-bottom: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
-    th { background: #0f172a; color: #7dd3fc; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 24px 28px 36px;
+      background: #0b1120;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    h2, h3 { color: #f8fafc; margin: 0 0 10px; }
+    .subtitle { color: #94a3b8; margin: 0 0 20px; font-size: 14.5px; }
+    .card {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.7);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .k-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 20px; font-weight: 800; color: #f8fafc; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge-ok { background: rgba(74, 222, 128, 0.14); color: #4ade80; border-color: rgba(74, 222, 128, 0.38); }
+    .badge-warn { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.38); }
+    .badge-bad { background: rgba(248, 113, 113, 0.15); color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+    .callout {
+      background: rgba(16, 185, 129, 0.10);
+      border-left: 4px solid #10b981;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #d1fae5;
+    }
+    .callout b { color: #6ee7b7; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border: 1px solid #26344f; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
     .ok { color: #4ade80; font-weight: 700; }
     .warn { color: #fbbf24; font-weight: 700; }
     .bad { color: #f87171; font-weight: 700; }
     .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      color: #bae6fd;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover, .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
-  <h1>Ch.13 동적 라우터 &amp; Self-Healing Cypher</h1>
-  
-    <div class="card"><h3>Self-Healing Cypher Diff</h3>
-      <p class="bad">- Before: <code>MATCH (a)-[:fights]-&gt;(b) RETURN a, b</code></p>
-      <p class="ok">+ After : <code>MATCH (a)-[:FIGHTS]-&gt;(b) RETURN a, b LIMIT 25</code></p>
-    </div>
-    <div class="card"><h3>라우팅 결과</h3><table><tr><th>질의</th><th>선택 경로</th></tr>
-      <tr><td>카마도 탄지로가 사용하는 호흡은?</td><td><b>vector</b></td></tr><tr><td>탄지로의 스승 우로코다키의 또 다른 제자는?</td><td><b>graph</b></td></tr><tr><td>나타구모산 에피소드에서 루이와 싸운 인물들의 관계는?</td><td><b>hybrid</b></td></tr><tr><td>탄지로의 2026년 서울 방문 일정은?</td><td><b>abstain</b></td></tr>
-    </table></div>
+  <div class="wrap">
+    <h1>Ch.13 동적 의도 라우터 &amp; Self-Healing Cypher 시뮬레이터</h1>
+    <p class="subtitle">LangGraph 조건부 분기로 Vector/Graph/Hybrid/Abstain을 선택하고 Cypher 오류를 자가 수정합니다.</p>
+    
+  <div class="callout">
+    <b>💡 Hybrid GraphRAG 에이전트의 2대 안전장치:</b>
+    (1) 모든 질문을 GraphDB로 보내지 않고 의도에 따라 <code>vector / graph / hybrid / abstain</code>으로 동적 분기하며,
+    (2) LLM이 잘못된 Cypher 구문(소문자 관계명·<code>LIMIT</code> 누락 등)을 생성하면 <b>Self-Healing 루프가 스키마 규칙으로 자동 교정 후 재실행</b>합니다.
+  </div>
+  <div class="card">
+    <h3>1. 인터랙티브 의도 라우터 시뮬레이터 (질의를 클릭해 보세요)</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button type="button" class="btn" id="rbtn-0" onclick="selectRoute(0)">1. 카마도 탄지로가 사용하는 호흡은?</button><button type="button" class="btn" id="rbtn-1" onclick="selectRoute(1)">2. 탄지로의 스승 우로코다키의 또 다른 제자는?</button><button type="button" class="btn" id="rbtn-2" onclick="selectRoute(2)">3. 나타구모산 에피소드에서 루이와 싸운 인물들의 관계는?</button><button type="button" class="btn" id="rbtn-3" onclick="selectRoute(3)">4. 탄지로의 2026년 서울 방문 일정은?</button></div>
+    <div id="route-preview" style="padding:14px 16px;border-radius:10px;background:#020617;border:1px solid #334155"></div>
+  </div>
+  <div class="card">
+    <h3>2. Self-Healing Cypher 자동 교정 Diff</h3>
+    <p style="color:#94a3b8;font-size:13.5px;margin-top:0">소문자 관계 타입(<code>:fights</code>) 및 <code>LIMIT</code> 누락 오류 감지 시 자동 복구</p>
+    <pre><span class="bad">- Before: MATCH (a)-[:fights]-&gt;(b) RETURN a, b</span>
+<span class="ok">+ After : MATCH (a)-[:FIGHTS]-&gt;(b) RETURN a, b LIMIT 25</span></pre>
+  </div>
+  <div class="card">
+    <h3>3. 4대 분기 정책 요약</h3>
+    <table>
+      <thead><tr><th>예시 질의</th><th>선택 경로</th><th>라우팅 판단 근거</th></tr></thead>
+      <tbody><tr><td>카마도 탄지로가 사용하는 호흡은?</td><td><span class='badge'>vector</span></td><td>단일 사실(Factual) 질의 → 빠른 Vector 검색 경로로 분기</td></tr><tr><td>탄지로의 스승 우로코다키의 또 다른 제자는?</td><td><span class='badge'>graph</span></td><td>2-Hop 사제 관계 탐색 → GraphDB(Cypher) 경로로 분기</td></tr><tr><td>나타구모산 에피소드에서 루이와 싸운 인물들의 관계는?</td><td><span class='badge'>hybrid</span></td><td>문맥 서술 + 인물 관계 복합 질의 → Vector + Graph Hybrid 경로</td></tr><tr><td>탄지로의 2026년 서울 방문 일정은?</td><td><span class='badge'>abstain</span></td><td>도메인 외(Out-of-Domain) 질의 → 환각 방지를 위해 Abstain(답변 거부)</td></tr></tbody>
+    </table>
+  </div>
+  <script>
+    const SAMPLES = [{"q": "카마도 탄지로가 사용하는 호흡은?", "route": "vector", "why": "단일 사실(Factual) 질의 → 빠른 Vector 검색 경로로 분기"}, {"q": "탄지로의 스승 우로코다키의 또 다른 제자는?", "route": "graph", "why": "2-Hop 사제 관계 탐색 → GraphDB(Cypher) 경로로 분기"}, {"q": "나타구모산 에피소드에서 루이와 싸운 인물들의 관계는?", "route": "hybrid", "why": "문맥 서술 + 인물 관계 복합 질의 → Vector + Graph Hybrid 경로"}, {"q": "탄지로의 2026년 서울 방문 일정은?", "route": "abstain", "why": "도메인 외(Out-of-Domain) 질의 → 환각 방지를 위해 Abstain(답변 거부)"}];
+    function selectRoute(idx) {
+      SAMPLES.forEach((_, i) => document.getElementById('rbtn-' + i).classList.toggle('active', i === idx));
+      const s = SAMPLES[idx];
+      const badgeCls = s.route === 'abstain' ? 'badge-bad' : (s.route === 'vector' ? 'badge' : 'badge-ok');
+      document.getElementById('route-preview').innerHTML =
+        `<div style="margin-bottom:6px"><span class="badge ${badgeCls}">ROUTE: ${s.route.toUpperCase()}</span></div>` +
+        `<div style="font-size:15px;font-weight:700;color:#f8fafc">질의: ${s.q}</div>` +
+        `<div style="font-size:13.5px;color:#94a3b8;margin-top:4px">판단 근거: ${s.why}</div>`;
+    }
+    selectRoute(1);
+  </script>
+  </div>
 </body>
 </html>

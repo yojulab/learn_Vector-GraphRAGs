@@ -2,23 +2,153 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <title>Ch.12 Track B: 단일 PostgreSQL 인디비 GraphRAG 구조</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.12 Track B: 단일 PostgreSQL + Apache AGE 통합 GraphRAG 구조</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 28px; background: #0f172a; color: #e2e8f0; }
-    h1 { color: #38bdf8; margin-bottom: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; margin-bottom: 18px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border: 1px solid #334155; padding: 8px 12px; text-align: left; }
-    th { background: #0f172a; color: #7dd3fc; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 24px 28px 36px;
+      background: #0b1120;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+    h2, h3 { color: #f8fafc; margin: 0 0 10px; }
+    .subtitle { color: #94a3b8; margin: 0 0 20px; font-size: 14.5px; }
+    .card {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.7);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: #131c31;
+      border: 1px solid #26344f;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi .k-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 20px; font-weight: 800; color: #f8fafc; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge-ok { background: rgba(74, 222, 128, 0.14); color: #4ade80; border-color: rgba(74, 222, 128, 0.38); }
+    .badge-warn { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.38); }
+    .badge-bad { background: rgba(248, 113, 113, 0.15); color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+    .callout {
+      background: rgba(16, 185, 129, 0.10);
+      border-left: 4px solid #10b981;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #d1fae5;
+    }
+    .callout b { color: #6ee7b7; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border: 1px solid #26344f; padding: 9px 12px; text-align: left; vertical-align: top; }
+    th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
     .ok { color: #4ade80; font-weight: 700; }
     .warn { color: #fbbf24; font-weight: 700; }
     .bad { color: #f87171; font-weight: 700; }
     .chunk { display: inline-block; padding: 4px 8px; margin: 3px; border-radius: 6px; border: 1px solid #475569; }
-    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      color: #bae6fd;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover, .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
-  <h1>Ch.12 Track B: 단일 PostgreSQL 인디비 GraphRAG 구조</h1>
-  <div class="card"><table><tr><th>계층</th><th>SQL / openCypher 객체</th><th>역할</th></tr><tr><td><b>Apache AGE Graph</b></td><td><code>cypher(&#x27;demon_slayer&#x27;, $$ MATCH (a)-[r]-&gt;(b) ... $$)</code></td><td>그래프 관계 1~2홉 탐색</td></tr><tr><td><b>PostgreSQL Vector Table</b></td><td><code>demon_slayer_node_embeddings (float8[])</code></td><td>관계형 메타데이터 + 벡터 저장</td></tr><tr><td><b>In-DB Cosine UDF</b></td><td><code>cosine_similarity(embedding, query_vec)</code></td><td>외부 VectorDB 없이 SQL 단일 정렬</td></tr></table></div>
+  <div class="wrap">
+    <h1>Ch.12 Track B: 단일 PostgreSQL + Apache AGE 통합 GraphRAG 구조</h1>
+    <p class="subtitle">별도 GraphDB/VectorDB 없이 PostgreSQL 하나로 관계 탐색과 벡터 검색을 결합하는 원리</p>
+    
+  <div class="callout">
+    <b>💡 왜 Track B (PostgreSQL + Apache AGE)를 배우는가?</b>
+    이미 PostgreSQL을 운영 중인 엔터프라이즈 조직은 별도의 전용 GraphDB·VectorDB를 추가 도입하지 않고도
+    <b>기존 RDB 트랜잭션·백업·권한 체계 안에서 GraphRAG(v4)를 즉시 통합 운영</b>할 수 있습니다.
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3><span class="badge">Track A · Neo4j 5 (v3)</span></h3>
+      <p>• 전용 GraphDB + 26개 HNSW 네이티브 벡터 인덱스<br>
+      • 깊은 멀티홉 탐색 · 시각적 스키마 분석에 강점<br>
+      • 평균 벤치마크 점수: <b class="ok">0.910</b></p>
+    </div>
+    <div class="card">
+      <h3><span class="badge badge-ok">Track B · PostgreSQL Apache AGE (v4)</span></h3>
+      <p>• 단일 RDB 인스턴스에서 SQL + openCypher + Vector 통합<br>
+      • 인프라 운영 복잡도 최소화 · ACID 트랜잭션 일치<br>
+      • 평균 벤치마크 점수: <b class="ok">0.894</b></p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>3-Tier 단일 PostgreSQL 통합 엔진 구조</h3>
+    <table>
+      <thead><tr><th>계층</th><th>SQL / openCypher 객체</th><th>역할</th></tr></thead>
+      <tbody><tr><td><b>1. Apache AGE Graph</b></td><td><code>cypher(&#x27;demon_slayer&#x27;, $$ MATCH (a)-[r]-&gt;(b) ... $$)</code></td><td>단일 PostgreSQL 내부에서 openCypher 1~2홉 관계 탐색</td></tr><tr><td><b>2. PostgreSQL Vector Table</b></td><td><code>demon_slayer_node_embeddings (float8[])</code></td><td>관계형 메타데이터 + 임베딩 벡터를 동일 트랜잭션에 보관</td></tr><tr><td><b>3. In-DB Cosine UDF</b></td><td><code>cosine_similarity(embedding, query_vec)</code></td><td>별도 VectorDB 없이 SQL 단일 쿼리로 유사도 정렬</td></tr></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>실전 In-DB 하이브리드 SQL + openCypher 쿼리 예시</h3>
+    <pre>-- 단일 PostgreSQL에서 Vector 유사도 + openCypher 그래프 관계를 함께 조회
+SELECT n.node_name, n.node_label,
+       cosine_similarity(n.embedding, $1::float8[]) AS sim_score
+FROM demon_slayer_node_embeddings AS n
+WHERE n.node_name IN (
+  SELECT target_name FROM cypher(&#x27;demon_slayer&#x27;, $$
+    MATCH (a:인간 {name: &#x27;카마도 탄지로&#x27;})-[r:PROTECTS|ALLY_OF]-(b)
+    RETURN b.name
+  $$) AS (target_name agtype)
+)
+ORDER BY sim_score DESC
+LIMIT 5;</pre>
+  </div>
+  </div>
 </body>
 </html>
