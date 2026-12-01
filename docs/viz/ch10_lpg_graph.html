@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ch.10 Master-Slave 인터랙티브 LPG 지식그래프 &amp; Cypher 탐색기</title>
+  <title>Ch.10 Master-Slave 인터랙티브 LPG 지식그래프 (DEMO · Rule-Based)</title>
   <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -19,7 +19,7 @@
     }
     .layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
+      grid-template-columns: minmax(0, 1.55fr) minmax(350px, 0.95fr);
       width: 100%;
       height: 100%;
     }
@@ -76,11 +76,34 @@
     .slave {
       height: 100%;
       overflow-y: auto;
-      padding: 16px;
+      padding: 14px 16px;
       background: #0b1120;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
+    }
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(245, 165, 36, 0.14);
+      border: 1px solid rgba(245, 165, 36, 0.48);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .demo-pill {
+      background: #f59e0b;
+      color: #0b1120;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
     .panel {
       background: #131c31;
@@ -89,15 +112,15 @@
       padding: 12px 14px;
     }
     .panel-title {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #7dd3fc;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     .search-row {
       display: flex;
@@ -114,6 +137,16 @@
       font-size: 13px;
     }
     .search-input:focus { outline: 2px solid #38bdf8; border-color: #38bdf8; }
+    .rule-trace {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 11.5px;
+      color: #bae6fd;
+      line-height: 1.45;
+    }
     .preset-list {
       display: flex;
       flex-direction: column;
@@ -166,7 +199,7 @@
       font-weight: 700;
     }
     .result-list {
-      max-height: 230px;
+      max-height: 205px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -195,7 +228,7 @@
       color: #fbbf24;
     }
     @media (max-width: 820px) {
-      .layout { grid-template-columns: 1fr; grid-template-rows: 52% 48%; }
+      .layout { grid-template-columns: 1fr; grid-template-rows: 50% 50%; }
       .master { border-right: none; border-bottom: 1px solid #26344f; }
     }
   </style>
@@ -220,41 +253,49 @@
       <div id="kg-canvas"></div>
     </section>
 
-    <!-- SLAVE: Search + 3 Example Queries + Live Cypher + Matched Triples -->
-    <aside class="slave" aria-label="Slave 질의 및 Cypher 탐색 패널">
+    <!-- SLAVE: DEMO Banner + Korean Rule-Based Search + 3 Presets + Live Cypher -->
+    <aside class="slave" aria-label="Slave 데모 질의 및 Cypher 탐색 패널">
+      <div class="demo-banner" role="status">
+        <span>⚠ DEMO (Not DB) · 브라우저 내 JSON + Rule-Based 시뮬레이션</span>
+        <span class="demo-pill">DEMO · NOT DB</span>
+      </div>
+
       <div class="panel">
         <div class="panel-title">
-          <span>🔍 Slave 검색 &amp; 질의 입력</span>
-          <span style="color:#94a3b8;font-weight:600;font-size:11px">인물 · 혈귀 · 관계명</span>
+          <span>🔍 한글 Rule-Based 검색</span>
+          <span style="color:#94a3b8;font-weight:600;font-size:11px">인물 · 종족 · 관계 키워드</span>
         </div>
         <div class="search-row">
-          <input id="kg-search" class="search-input" type="text" placeholder="예: 탄지로, 루이, 혈귀, PROTECTS, TRAINS..." />
-          <button class="ctrl-btn primary" type="button" onclick="runFreeSearch()">실행</button>
+          <input id="kg-search" class="search-input" type="text" placeholder="예: 탄지로 보호, 혈귀 전투, 우로코다키 훈련..." />
+          <button class="ctrl-btn primary" type="button" onclick="runRuleSearch()">실행</button>
           <button class="ctrl-btn" type="button" onclick="resetGraph()">초기화</button>
+        </div>
+        <div id="rule-trace" class="rule-trace">
+          <b>적용 규칙(Rule):</b> 전체 그래프 표시 (한글 키워드 입력 시 인물/라벨/관계 규칙이 자동 매핑됩니다)
         </div>
       </div>
 
       <div class="panel">
-        <div class="panel-title"><span>✨ 예제 문장 (클릭 시 그래프 + Cypher 동시 반영)</span></div>
+        <div class="panel-title"><span>✨ 예제 문장 (클릭 시 한글 검색어 반영 · 그래프 + Cypher 연동)</span></div>
         <div class="preset-list">
           <button class="preset-btn" id="preset-1" type="button" onclick="runPreset(1)">
-            <b>예제 1 · 인물 중심 협력/보호 탐색</b>
-            “카마도 탄지로가 보호(PROTECTS)하거나 구조·협력한 인물들은?”
+            <b>예제 1 · 인물 + 보호/협력 규칙</b>
+            “카마도 탄지로가 보호하거나 함께 협력한 인물들은?”
           </button>
           <button class="preset-btn" id="preset-2" type="button" onclick="runPreset(2)">
-            <b>예제 2 · 라벨 필터 + 적대 관계 탐색</b>
-            “모든 혈귀(6명)와 연결된 전투·적대(ATTACKS / ENEMY_OF / DEFEATS) 관계는?”
+            <b>예제 2 · 라벨(혈귀) + 전투/적대 규칙</b>
+            “모든 혈귀와 연결된 전투·적대 관계는?”
           </button>
           <button class="preset-btn" id="preset-3" type="button" onclick="runPreset(3)">
-            <b>예제 3 · 관계 타입 중심 수련 네트워크</b>
-            “훈련(TRAINS / TRAINS_WITH / TEACHES)으로 이어진 사제·수련 관계도는?”
+            <b>예제 3 · 관계(훈련·수련) 중심 규칙</b>
+            “훈련·수련·지도로 이어진 사제 관계도는?”
           </button>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-title">
-          <span>⚡ 실행된 Cypher Query</span>
+          <span>⚡ 생성된 Cypher Query (Rule-Based 변환)</span>
           <button class="ctrl-btn" type="button" onclick="copyCypher(this)">복사</button>
         </div>
         <pre id="cypher-code" class="cypher-box">MATCH (a)-[r]-&gt;(b)
@@ -277,6 +318,34 @@ LIMIT 50;</pre>
   <script>
     const RAW_NODES = [{"id": "N0", "label": "카마도 탄지로", "group": "인간", "title": "인간: 카마도 탄지로 (N0)"}, {"id": "N1", "label": "카마도 네즈코", "group": "인간", "title": "인간: 카마도 네즈코 (N1)"}, {"id": "N2", "label": "토미오카 기유", "group": "인간", "title": "인간: 토미오카 기유 (N2)"}, {"id": "N3", "label": "우로코다키 사콘지", "group": "인간", "title": "인간: 우로코다키 사콘지 (N3)"}, {"id": "N4", "label": "사비토", "group": "인간", "title": "인간: 사비토 (N4)"}, {"id": "N5", "label": "마코모", "group": "인간", "title": "인간: 마코모 (N5)"}, {"id": "N6", "label": "아가츠마 젠이츠", "group": "인간", "title": "인간: 아가츠마 젠이츠 (N6)"}, {"id": "N7", "label": "하시비라 이노스케", "group": "인간", "title": "인간: 하시비라 이노스케 (N7)"}, {"id": "N8", "label": "츠유리 카나오", "group": "인간", "title": "인간: 츠유리 카나오 (N8)"}, {"id": "N9", "label": "렌고쿠 쿄쥬로", "group": "인간", "title": "인간: 렌고쿠 쿄쥬로 (N9)"}, {"id": "N10", "label": "우부야시키 카가야", "group": "인간", "title": "인간: 우부야시키 카가야 (N10)"}, {"id": "N11", "label": "코쵸우 시노부", "group": "인간", "title": "인간: 코쵸우 시노부 (N11)"}, {"id": "N12", "label": "시나즈가와 사네미", "group": "인간", "title": "인간: 시나즈가와 사네미 (N12)"}, {"id": "N13", "label": "키부츠지 무잔", "group": "혈귀", "title": "혈귀: 키부츠지 무잔 (N13)"}, {"id": "N14", "label": "스사마루", "group": "혈귀", "title": "혈귀: 스사마루 (N14)"}, {"id": "N15", "label": "야하바", "group": "혈귀", "title": "혈귀: 야하바 (N15)"}, {"id": "N16", "label": "쿄우가이", "group": "혈귀", "title": "혈귀: 쿄우가이 (N16)"}, {"id": "N17", "label": "루이", "group": "혈귀", "title": "혈귀: 루이 (N17)"}, {"id": "N18", "label": "엔무", "group": "혈귀", "title": "혈귀: 엔무 (N18)"}];
     const RAW_EDGES = [{"id": "E0", "from": "N0", "to": "N1", "type": "PROTECTS", "from_name": "카마도 탄지로", "to_name": "카마도 네즈코", "episode": "S1E01"}, {"id": "E1", "from": "N6", "to": "N10", "type": "TEACHES", "from_name": "아가츠마 젠이츠", "to_name": "우부야시키 카가야", "episode": "S1E01"}, {"id": "E2", "from": "N0", "to": "N13", "type": "ALLY_OF", "from_name": "카마도 탄지로", "to_name": "키부츠지 무잔", "episode": "S1E01"}, {"id": "E3", "from": "N1", "to": "N14", "type": "ALLY_OF", "from_name": "카마도 네즈코", "to_name": "스사마루", "episode": "S1E01"}, {"id": "E5", "from": "N0", "to": "N10", "type": "ALLY_OF", "from_name": "카마도 탄지로", "to_name": "우부야시키 카가야", "episode": "S1E02"}, {"id": "E6", "from": "N10", "to": "N0", "type": "KNOWS", "from_name": "우부야시키 카가야", "to_name": "카마도 탄지로", "episode": "S1E02"}, {"id": "E7", "from": "N0", "to": "N10", "type": "TRAINS_WITH", "from_name": "카마도 탄지로", "to_name": "우부야시키 카가야", "episode": "S1E02"}, {"id": "E8", "from": "N0", "to": "N1", "type": "TRAINS", "from_name": "카마도 탄지로", "to_name": "카마도 네즈코", "episode": "S1E03"}, {"id": "E9", "from": "N9", "to": "N10", "type": "TRAINS_WITH", "from_name": "렌고쿠 쿄쥬로", "to_name": "우부야시키 카가야", "episode": "S1E03"}, {"id": "E10", "from": "N10", "to": "N2", "type": "PROTECTS", "from_name": "우부야시키 카가야", "to_name": "토미오카 기유", "episode": "S1E03"}, {"id": "E11", "from": "N2", "to": "N3", "type": "TRAINS_WITH", "from_name": "토미오카 기유", "to_name": "우로코다키 사콘지", "episode": "S1E03"}, {"id": "E12", "from": "N2", "to": "N1", "type": "ENCOUNTERS", "from_name": "토미오카 기유", "to_name": "카마도 네즈코", "episode": "S1E03"}, {"id": "E13", "from": "N10", "to": "N8", "type": "ENCOUNTERS", "from_name": "우부야시키 카가야", "to_name": "츠유리 카나오", "episode": "S1E03"}, {"id": "E14", "from": "N8", "to": "N1", "type": "ENCOUNTERS", "from_name": "츠유리 카나오", "to_name": "카마도 네즈코", "episode": "S1E03"}, {"id": "E15", "from": "N2", "to": "N1", "type": "BATTLES", "from_name": "토미오카 기유", "to_name": "카마도 네즈코", "episode": "S1E03"}, {"id": "E16", "from": "N0", "to": "N1", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "카마도 네즈코", "episode": "S1E03"}, {"id": "E17", "from": "N0", "to": "N13", "type": "TRANSFORMS", "from_name": "카마도 탄지로", "to_name": "키부츠지 무잔", "episode": "S1E03"}, {"id": "E18", "from": "N10", "to": "N8", "type": "HEALS", "from_name": "우부야시키 카가야", "to_name": "츠유리 카나오", "episode": "S1E03"}, {"id": "E20", "from": "N0", "to": "N2", "type": "TRAINS", "from_name": "카마도 탄지로", "to_name": "토미오카 기유", "episode": "S1E04"}, {"id": "E21", "from": "N0", "to": "N14", "type": "TRAINS_WITH", "from_name": "카마도 탄지로", "to_name": "스사마루", "episode": "S1E04"}, {"id": "E22", "from": "N1", "to": "N6", "type": "PROTECTS", "from_name": "카마도 네즈코", "to_name": "아가츠마 젠이츠", "episode": "S1E04"}, {"id": "E23", "from": "N0", "to": "N9", "type": "ATTACKS", "from_name": "카마도 탄지로", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E04"}, {"id": "E24", "from": "N1", "to": "N9", "type": "ATTACKS", "from_name": "카마도 네즈코", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E04"}, {"id": "E25", "from": "N0", "to": "N4", "type": "HEALS", "from_name": "카마도 탄지로", "to_name": "사비토", "episode": "S1E04"}, {"id": "E26", "from": "N0", "to": "N5", "type": "HEALS", "from_name": "카마도 탄지로", "to_name": "마코모", "episode": "S1E04"}, {"id": "E27", "from": "N0", "to": "N15", "type": "DEFENDS", "from_name": "카마도 탄지로", "to_name": "야하바", "episode": "S1E04"}, {"id": "E28", "from": "N14", "to": "N0", "type": "DEFENDS", "from_name": "스사마루", "to_name": "카마도 탄지로", "episode": "S1E04"}, {"id": "E29", "from": "N0", "to": "N17", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "루이", "episode": "S1E04"}, {"id": "E30", "from": "N0", "to": "N16", "type": "KNOWS", "from_name": "카마도 탄지로", "to_name": "쿄우가이", "episode": "S1E04"}, {"id": "E32", "from": "N2", "to": "N6", "type": "TRAINS", "from_name": "토미오카 기유", "to_name": "아가츠마 젠이츠", "episode": "S1E05"}, {"id": "E33", "from": "N17", "to": "N3", "type": "ENEMY_OF", "from_name": "루이", "to_name": "우로코다키 사콘지", "episode": "S1E05"}, {"id": "E34", "from": "N9", "to": "N10", "type": "ALLY_OF", "from_name": "렌고쿠 쿄쥬로", "to_name": "우부야시키 카가야", "episode": "S1E05"}, {"id": "E35", "from": "N16", "to": "N9", "type": "GUIDES", "from_name": "쿄우가이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E05"}, {"id": "E36", "from": "N0", "to": "N9", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E05"}, {"id": "E37", "from": "N9", "to": "N18", "type": "TRAINS_WITH", "from_name": "렌고쿠 쿄쥬로", "to_name": "엔무", "episode": "S1E05"}, {"id": "E39", "from": "N0", "to": "N4", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "사비토", "episode": "S1E06"}, {"id": "E40", "from": "N1", "to": "N7", "type": "PROTECTS", "from_name": "카마도 네즈코", "to_name": "하시비라 이노스케", "episode": "S1E06"}, {"id": "E41", "from": "N1", "to": "N8", "type": "RESCUES", "from_name": "카마도 네즈코", "to_name": "츠유리 카나오", "episode": "S1E06"}, {"id": "E42", "from": "N0", "to": "N18", "type": "ATTACKS", "from_name": "카마도 탄지로", "to_name": "엔무", "episode": "S1E06"}, {"id": "E43", "from": "N18", "to": "N0", "type": "HEALS", "from_name": "엔무", "to_name": "카마도 탄지로", "episode": "S1E06"}, {"id": "E44", "from": "N10", "to": "N2", "type": "TEACHES", "from_name": "우부야시키 카가야", "to_name": "토미오카 기유", "episode": "S1E06"}, {"id": "E45", "from": "N17", "to": "N2", "type": "ALLY_OF", "from_name": "루이", "to_name": "토미오카 기유", "episode": "S1E06"}, {"id": "E46", "from": "N17", "to": "N4", "type": "RESCUES", "from_name": "루이", "to_name": "사비토", "episode": "S1E06"}, {"id": "E49", "from": "N1", "to": "N9", "type": "ALLY_OF", "from_name": "카마도 네즈코", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E09"}, {"id": "E50", "from": "N9", "to": "N15", "type": "PROTECTS", "from_name": "렌고쿠 쿄쥬로", "to_name": "야하바", "episode": "S1E09"}, {"id": "E51", "from": "N0", "to": "N17", "type": "ENEMY_OF", "from_name": "카마도 탄지로", "to_name": "루이", "episode": "S1E09"}, {"id": "E52", "from": "N17", "to": "N8", "type": "ALLY_OF", "from_name": "루이", "to_name": "츠유리 카나오", "episode": "S1E09"}, {"id": "E53", "from": "N8", "to": "N15", "type": "PROTECTS", "from_name": "츠유리 카나오", "to_name": "야하바", "episode": "S1E09"}, {"id": "E54", "from": "N0", "to": "N17", "type": "BATTLES", "from_name": "카마도 탄지로", "to_name": "루이", "episode": "S1E09"}, {"id": "E55", "from": "N17", "to": "N0", "type": "DEFEATS", "from_name": "루이", "to_name": "카마도 탄지로", "episode": "S1E09"}, {"id": "E56", "from": "N15", "to": "N7", "type": "ALLY_OF", "from_name": "야하바", "to_name": "하시비라 이노스케", "episode": "S1E09"}, {"id": "E57", "from": "N8", "to": "N7", "type": "PROTECTS", "from_name": "츠유리 카나오", "to_name": "하시비라 이노스케", "episode": "S1E09"}, {"id": "E58", "from": "N0", "to": "N17", "type": "TRAINS", "from_name": "카마도 탄지로", "to_name": "루이", "episode": "S1E09"}, {"id": "E59", "from": "N1", "to": "N8", "type": "ALLY_OF", "from_name": "카마도 네즈코", "to_name": "츠유리 카나오", "episode": "S1E09"}, {"id": "E60", "from": "N15", "to": "N9", "type": "ALLY_OF", "from_name": "야하바", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E09"}, {"id": "E61", "from": "N8", "to": "N0", "type": "HEALS", "from_name": "츠유리 카나오", "to_name": "카마도 탄지로", "episode": "S1E09"}, {"id": "E63", "from": "N4", "to": "N6", "type": "TRAINS_WITH", "from_name": "사비토", "to_name": "아가츠마 젠이츠", "episode": "S1E10"}, {"id": "E64", "from": "N9", "to": "N10", "type": "KNOWS", "from_name": "렌고쿠 쿄쥬로", "to_name": "우부야시키 카가야", "episode": "S1E10"}, {"id": "E65", "from": "N1", "to": "N7", "type": "KNOWS", "from_name": "카마도 네즈코", "to_name": "하시비라 이노스케", "episode": "S1E10"}, {"id": "E66", "from": "N14", "to": "N15", "type": "KNOWS", "from_name": "스사마루", "to_name": "야하바", "episode": "S1E10"}, {"id": "E67", "from": "N14", "to": "N17", "type": "KNOWS", "from_name": "스사마루", "to_name": "루이", "episode": "S1E10"}, {"id": "E68", "from": "N6", "to": "N18", "type": "GUIDES", "from_name": "아가츠마 젠이츠", "to_name": "엔무", "episode": "S1E10"}, {"id": "E69", "from": "N6", "to": "N18", "type": "HEALS", "from_name": "아가츠마 젠이츠", "to_name": "엔무", "episode": "S1E10"}, {"id": "E70", "from": "N6", "to": "N15", "type": "KNOWS", "from_name": "아가츠마 젠이츠", "to_name": "야하바", "episode": "S1E10"}, {"id": "E71", "from": "N18", "to": "N14", "type": "RESCUES", "from_name": "엔무", "to_name": "스사마루", "episode": "S1E10"}, {"id": "E72", "from": "N18", "to": "N15", "type": "RESCUES", "from_name": "엔무", "to_name": "야하바", "episode": "S1E10"}, {"id": "E73", "from": "N0", "to": "N13", "type": "KNOWS", "from_name": "카마도 탄지로", "to_name": "키부츠지 무잔", "episode": "S1E10"}, {"id": "E74", "from": "N11", "to": "N9", "type": "KNOWS", "from_name": "코쵸우 시노부", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E10"}, {"id": "E75", "from": "N17", "to": "N4", "type": "KNOWS", "from_name": "루이", "to_name": "사비토", "episode": "S1E10"}, {"id": "E76", "from": "N18", "to": "N7", "type": "RESCUES", "from_name": "엔무", "to_name": "하시비라 이노스케", "episode": "S1E10"}, {"id": "E77", "from": "N18", "to": "N9", "type": "RESCUES", "from_name": "엔무", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E10"}, {"id": "E78", "from": "N18", "to": "N7", "type": "HEALS", "from_name": "엔무", "to_name": "하시비라 이노스케", "episode": "S1E10"}, {"id": "E79", "from": "N18", "to": "N4", "type": "RESCUES", "from_name": "엔무", "to_name": "사비토", "episode": "S1E10"}, {"id": "E80", "from": "N18", "to": "N5", "type": "RESCUES", "from_name": "엔무", "to_name": "마코모", "episode": "S1E10"}, {"id": "E81", "from": "N18", "to": "N2", "type": "RESCUES", "from_name": "엔무", "to_name": "토미오카 기유", "episode": "S1E10"}, {"id": "E82", "from": "N18", "to": "N3", "type": "RESCUES", "from_name": "엔무", "to_name": "우로코다키 사콘지", "episode": "S1E10"}, {"id": "E84", "from": "N6", "to": "N10", "type": "TRAINS", "from_name": "아가츠마 젠이츠", "to_name": "우부야시키 카가야", "episode": "S1E11"}, {"id": "E85", "from": "N10", "to": "N9", "type": "ENCOUNTERS", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E11"}, {"id": "E87", "from": "N10", "to": "N7", "type": "ENCOUNTERS", "from_name": "우부야시키 카가야", "to_name": "하시비라 이노스케", "episode": "S1E11"}, {"id": "E88", "from": "N10", "to": "N4", "type": "ENCOUNTERS", "from_name": "우부야시키 카가야", "to_name": "사비토", "episode": "S1E11"}, {"id": "E89", "from": "N10", "to": "N2", "type": "ENCOUNTERS", "from_name": "우부야시키 카가야", "to_name": "토미오카 기유", "episode": "S1E11"}, {"id": "E90", "from": "N10", "to": "N3", "type": "ENCOUNTERS", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E11"}, {"id": "E91", "from": "N10", "to": "N6", "type": "ENCOUNTERS", "from_name": "우부야시키 카가야", "to_name": "아가츠마 젠이츠", "episode": "S1E11"}, {"id": "E92", "from": "N10", "to": "N9", "type": "PROTECTS", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E11"}, {"id": "E93", "from": "N9", "to": "N4", "type": "ENCOUNTERS", "from_name": "렌고쿠 쿄쥬로", "to_name": "사비토", "episode": "S1E11"}, {"id": "E94", "from": "N9", "to": "N1", "type": "ENCOUNTERS", "from_name": "렌고쿠 쿄쥬로", "to_name": "카마도 네즈코", "episode": "S1E11"}, {"id": "E95", "from": "N10", "to": "N3", "type": "PROTECTS", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E11"}, {"id": "E98", "from": "N10", "to": "N16", "type": "RESCUES", "from_name": "우부야시키 카가야", "to_name": "쿄우가이", "episode": "S1E12"}, {"id": "E99", "from": "N0", "to": "N16", "type": "ATTACKS", "from_name": "카마도 탄지로", "to_name": "쿄우가이", "episode": "S1E12"}, {"id": "E100", "from": "N10", "to": "N16", "type": "DEFEATS", "from_name": "우부야시키 카가야", "to_name": "쿄우가이", "episode": "S1E12"}, {"id": "E101", "from": "N13", "to": "N9", "type": "GUIDES", "from_name": "키부츠지 무잔", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E12"}, {"id": "E102", "from": "N14", "to": "N15", "type": "ALLY_OF", "from_name": "스사마루", "to_name": "야하바", "episode": "S1E12"}, {"id": "E103", "from": "N10", "to": "N16", "type": "ENEMY_OF", "from_name": "우부야시키 카가야", "to_name": "쿄우가이", "episode": "S1E12"}, {"id": "E104", "from": "N6", "to": "N17", "type": "TEACHES", "from_name": "아가츠마 젠이츠", "to_name": "루이", "episode": "S1E12"}, {"id": "E105", "from": "N9", "to": "N13", "type": "MEETS", "from_name": "렌고쿠 쿄쥬로", "to_name": "키부츠지 무잔", "episode": "S1E12"}, {"id": "E106", "from": "N12", "to": "N9", "type": "ENCOUNTERS", "from_name": "시나즈가와 사네미", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E12"}, {"id": "E107", "from": "N10", "to": "N16", "type": "TRANSFORMS", "from_name": "우부야시키 카가야", "to_name": "쿄우가이", "episode": "S1E12"}, {"id": "E108", "from": "N17", "to": "N9", "type": "SAVES", "from_name": "루이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E12"}, {"id": "E109", "from": "N10", "to": "N9", "type": "RESCUES", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E12"}, {"id": "E112", "from": "N0", "to": "N18", "type": "KNOWS", "from_name": "카마도 탄지로", "to_name": "엔무", "episode": "S1E13"}, {"id": "E113", "from": "N6", "to": "N10", "type": "KNOWS", "from_name": "아가츠마 젠이츠", "to_name": "우부야시키 카가야", "episode": "S1E13"}, {"id": "E114", "from": "N9", "to": "N17", "type": "ENEMY_OF", "from_name": "렌고쿠 쿄쥬로", "to_name": "루이", "episode": "S1E13"}, {"id": "E115", "from": "N0", "to": "N14", "type": "ATTACKS", "from_name": "카마도 탄지로", "to_name": "스사마루", "episode": "S1E13"}, {"id": "E116", "from": "N14", "to": "N0", "type": "HEALS", "from_name": "스사마루", "to_name": "카마도 탄지로", "episode": "S1E13"}, {"id": "E117", "from": "N10", "to": "N9", "type": "ALLY_OF", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E13"}, {"id": "E118", "from": "N0", "to": "N6", "type": "DEFENDS", "from_name": "카마도 탄지로", "to_name": "아가츠마 젠이츠", "episode": "S1E13"}, {"id": "E119", "from": "N14", "to": "N0", "type": "RESCUES", "from_name": "스사마루", "to_name": "카마도 탄지로", "episode": "S1E13"}, {"id": "E120", "from": "N0", "to": "N6", "type": "TRANSFORMS", "from_name": "카마도 탄지로", "to_name": "아가츠마 젠이츠", "episode": "S1E13"}, {"id": "E121", "from": "N0", "to": "N6", "type": "TEACHES", "from_name": "카마도 탄지로", "to_name": "아가츠마 젠이츠", "episode": "S1E13"}, {"id": "E122", "from": "N0", "to": "N6", "type": "GUIDES", "from_name": "카마도 탄지로", "to_name": "아가츠마 젠이츠", "episode": "S1E13"}, {"id": "E123", "from": "N10", "to": "N9", "type": "MEETS", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E13"}, {"id": "E124", "from": "N10", "to": "N9", "type": "KNOWS", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E13"}, {"id": "E126", "from": "N1", "to": "N3", "type": "ENEMY_OF", "from_name": "카마도 네즈코", "to_name": "우로코다키 사콘지", "episode": "S1E14"}, {"id": "E127", "from": "N0", "to": "N2", "type": "TRAINS_WITH", "from_name": "카마도 탄지로", "to_name": "토미오카 기유", "episode": "S1E14"}, {"id": "E128", "from": "N1", "to": "N3", "type": "TRAINS_WITH", "from_name": "카마도 네즈코", "to_name": "우로코다키 사콘지", "episode": "S1E14"}, {"id": "E129", "from": "N0", "to": "N6", "type": "KNOWS", "from_name": "카마도 탄지로", "to_name": "아가츠마 젠이츠", "episode": "S1E14"}, {"id": "E130", "from": "N2", "to": "N6", "type": "KNOWS", "from_name": "토미오카 기유", "to_name": "아가츠마 젠이츠", "episode": "S1E14"}, {"id": "E131", "from": "N6", "to": "N7", "type": "KNOWS", "from_name": "아가츠마 젠이츠", "to_name": "하시비라 이노스케", "episode": "S1E14"}, {"id": "E132", "from": "N7", "to": "N8", "type": "KNOWS", "from_name": "하시비라 이노스케", "to_name": "츠유리 카나오", "episode": "S1E14"}, {"id": "E133", "from": "N8", "to": "N14", "type": "KNOWS", "from_name": "츠유리 카나오", "to_name": "스사마루", "episode": "S1E14"}, {"id": "E134", "from": "N1", "to": "N3", "type": "PROTECTS", "from_name": "카마도 네즈코", "to_name": "우로코다키 사콘지", "episode": "S1E14"}, {"id": "E135", "from": "N0", "to": "N14", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "스사마루", "episode": "S1E14"}, {"id": "E137", "from": "N2", "to": "N17", "type": "TEACHES", "from_name": "토미오카 기유", "to_name": "루이", "episode": "S1E14"}, {"id": "E138", "from": "N0", "to": "N17", "type": "ALLY_OF", "from_name": "카마도 탄지로", "to_name": "루이", "episode": "S1E14"}, {"id": "E139", "from": "N1", "to": "N3", "type": "ALLY_OF", "from_name": "카마도 네즈코", "to_name": "우로코다키 사콘지", "episode": "S1E14"}, {"id": "E140", "from": "N2", "to": "N3", "type": "ALLY_OF", "from_name": "토미오카 기유", "to_name": "우로코다키 사콘지", "episode": "S1E14"}, {"id": "E141", "from": "N14", "to": "N17", "type": "TRAINS_WITH", "from_name": "스사마루", "to_name": "루이", "episode": "S1E14"}, {"id": "E143", "from": "N6", "to": "N7", "type": "TRAINS", "from_name": "아가츠마 젠이츠", "to_name": "하시비라 이노스케", "episode": "S1E15"}, {"id": "E144", "from": "N10", "to": "N16", "type": "TRAINS_WITH", "from_name": "우부야시키 카가야", "to_name": "쿄우가이", "episode": "S1E15"}, {"id": "E145", "from": "N10", "to": "N17", "type": "ALLY_OF", "from_name": "우부야시키 카가야", "to_name": "루이", "episode": "S1E15"}, {"id": "E146", "from": "N14", "to": "N9", "type": "ENEMY_OF", "from_name": "스사마루", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E15"}, {"id": "E147", "from": "N17", "to": "N18", "type": "ALLY_OF", "from_name": "루이", "to_name": "엔무", "episode": "S1E15"}, {"id": "E148", "from": "N10", "to": "N16", "type": "GUIDES", "from_name": "우부야시키 카가야", "to_name": "쿄우가이", "episode": "S1E15"}, {"id": "E149", "from": "N17", "to": "N9", "type": "MEETS", "from_name": "루이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E15"}, {"id": "E151", "from": "N10", "to": "N9", "type": "DEFENDS", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E15"}, {"id": "E152", "from": "N10", "to": "N9", "type": "ATTACKS", "from_name": "우부야시키 카가야", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E15"}, {"id": "E153", "from": "N17", "to": "N18", "type": "GUIDES", "from_name": "루이", "to_name": "엔무", "episode": "S1E15"}, {"id": "E154", "from": "N14", "to": "N9", "type": "MEETS", "from_name": "스사마루", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E15"}, {"id": "E156", "from": "N7", "to": "N8", "type": "PROTECTS", "from_name": "하시비라 이노스케", "to_name": "츠유리 카나오", "episode": "S1E16"}, {"id": "E158", "from": "N0", "to": "N17", "type": "PROTECTS", "from_name": "카마도 탄지로", "to_name": "루이", "episode": "S1E16"}, {"id": "E161", "from": "N17", "to": "N0", "type": "ALLY_OF", "from_name": "루이", "to_name": "카마도 탄지로", "episode": "S1E16"}, {"id": "E163", "from": "N17", "to": "N16", "type": "ALLY_OF", "from_name": "루이", "to_name": "쿄우가이", "episode": "S1E16"}, {"id": "E164", "from": "N17", "to": "N6", "type": "ALLY_OF", "from_name": "루이", "to_name": "아가츠마 젠이츠", "episode": "S1E16"}, {"id": "E165", "from": "N17", "to": "N5", "type": "ALLY_OF", "from_name": "루이", "to_name": "마코모", "episode": "S1E16"}, {"id": "E166", "from": "N17", "to": "N4", "type": "ALLY_OF", "from_name": "루이", "to_name": "사비토", "episode": "S1E16"}, {"id": "E168", "from": "N0", "to": "N7", "type": "MEETS", "from_name": "카마도 탄지로", "to_name": "하시비라 이노스케", "episode": "S1E17"}, {"id": "E170", "from": "N2", "to": "N3", "type": "TRAINS", "from_name": "토미오카 기유", "to_name": "우로코다키 사콘지", "episode": "S1E18"}, {"id": "E172", "from": "N10", "to": "N3", "type": "ENEMY_OF", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E18"}, {"id": "E173", "from": "N2", "to": "N14", "type": "GUIDES", "from_name": "토미오카 기유", "to_name": "스사마루", "episode": "S1E18"}, {"id": "E174", "from": "N9", "to": "N14", "type": "HEALS", "from_name": "렌고쿠 쿄쥬로", "to_name": "스사마루", "episode": "S1E18"}, {"id": "E175", "from": "N0", "to": "N10", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "우부야시키 카가야", "episode": "S1E18"}, {"id": "E176", "from": "N0", "to": "N10", "type": "ATTACKS", "from_name": "카마도 탄지로", "to_name": "우부야시키 카가야", "episode": "S1E18"}, {"id": "E177", "from": "N10", "to": "N3", "type": "DEFENDS", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E18"}, {"id": "E178", "from": "N10", "to": "N3", "type": "DEFEATS", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E18"}, {"id": "E179", "from": "N10", "to": "N3", "type": "BATTLES", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E18"}, {"id": "E180", "from": "N10", "to": "N3", "type": "ATTACKS", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E18"}, {"id": "E181", "from": "N12", "to": "N14", "type": "HEALS", "from_name": "시나즈가와 사네미", "to_name": "스사마루", "episode": "S1E18"}, {"id": "E182", "from": "N12", "to": "N9", "type": "RESCUES", "from_name": "시나즈가와 사네미", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E18"}, {"id": "E183", "from": "N12", "to": "N0", "type": "PROTECTS", "from_name": "시나즈가와 사네미", "to_name": "카마도 탄지로", "episode": "S1E18"}, {"id": "E184", "from": "N14", "to": "N9", "type": "GUIDES", "from_name": "스사마루", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E18"}, {"id": "E185", "from": "N14", "to": "N10", "type": "HEALS", "from_name": "스사마루", "to_name": "우부야시키 카가야", "episode": "S1E18"}, {"id": "E186", "from": "N10", "to": "N3", "type": "RESCUES", "from_name": "우부야시키 카가야", "to_name": "우로코다키 사콘지", "episode": "S1E18"}, {"id": "E187", "from": "N3", "to": "N10", "type": "DEFENDS", "from_name": "우로코다키 사콘지", "to_name": "우부야시키 카가야", "episode": "S1E18"}, {"id": "E188", "from": "N3", "to": "N10", "type": "DEFEATS", "from_name": "우로코다키 사콘지", "to_name": "우부야시키 카가야", "episode": "S1E18"}, {"id": "E189", "from": "N12", "to": "N9", "type": "HEALS", "from_name": "시나즈가와 사네미", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E18"}, {"id": "E190", "from": "N12", "to": "N0", "type": "RESCUES", "from_name": "시나즈가와 사네미", "to_name": "카마도 탄지로", "episode": "S1E18"}, {"id": "E192", "from": "N9", "to": "N12", "type": "DEFENDS", "from_name": "렌고쿠 쿄쥬로", "to_name": "시나즈가와 사네미", "episode": "S1E18"}, {"id": "E193", "from": "N14", "to": "N9", "type": "HEALS", "from_name": "스사마루", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E18"}, {"id": "E195", "from": "N14", "to": "N0", "type": "PROTECTS", "from_name": "스사마루", "to_name": "카마도 탄지로", "episode": "S1E18"}, {"id": "E196", "from": "N0", "to": "N12", "type": "DEFENDS", "from_name": "카마도 탄지로", "to_name": "시나즈가와 사네미", "episode": "S1E18"}, {"id": "E199", "from": "N12", "to": "N6", "type": "TRAINS", "from_name": "시나즈가와 사네미", "to_name": "아가츠마 젠이츠", "episode": "S1E19"}, {"id": "E200", "from": "N17", "to": "N0", "type": "TRAINS_WITH", "from_name": "루이", "to_name": "카마도 탄지로", "episode": "S1E19"}, {"id": "E201", "from": "N0", "to": "N10", "type": "PROTECTS", "from_name": "카마도 탄지로", "to_name": "우부야시키 카가야", "episode": "S1E19"}, {"id": "E202", "from": "N6", "to": "N8", "type": "TEACHES", "from_name": "아가츠마 젠이츠", "to_name": "츠유리 카나오", "episode": "S1E19"}, {"id": "E206", "from": "N0", "to": "N13", "type": "TRAINS_WITH", "from_name": "카마도 탄지로", "to_name": "키부츠지 무잔", "episode": "S1E20"}, {"id": "E208", "from": "N1", "to": "N10", "type": "ALLY_OF", "from_name": "카마도 네즈코", "to_name": "우부야시키 카가야", "episode": "S1E20"}, {"id": "E210", "from": "N1", "to": "N8", "type": "PROTECTS", "from_name": "카마도 네즈코", "to_name": "츠유리 카나오", "episode": "S1E20"}, {"id": "E211", "from": "N1", "to": "N15", "type": "PROTECTS", "from_name": "카마도 네즈코", "to_name": "야하바", "episode": "S1E20"}, {"id": "E212", "from": "N1", "to": "N17", "type": "PROTECTS", "from_name": "카마도 네즈코", "to_name": "루이", "episode": "S1E20"}, {"id": "E213", "from": "N4", "to": "N8", "type": "HEALS", "from_name": "사비토", "to_name": "츠유리 카나오", "episode": "S1E20"}, {"id": "E214", "from": "N4", "to": "N18", "type": "HEALS", "from_name": "사비토", "to_name": "엔무", "episode": "S1E20"}, {"id": "E215", "from": "N4", "to": "N18", "type": "ALLY_OF", "from_name": "사비토", "to_name": "엔무", "episode": "S1E20"}, {"id": "E216", "from": "N4", "to": "N14", "type": "ALLY_OF", "from_name": "사비토", "to_name": "스사마루", "episode": "S1E20"}, {"id": "E217", "from": "N4", "to": "N14", "type": "HEALS", "from_name": "사비토", "to_name": "스사마루", "episode": "S1E20"}, {"id": "E218", "from": "N1", "to": "N7", "type": "RESCUES", "from_name": "카마도 네즈코", "to_name": "하시비라 이노스케", "episode": "S1E20"}, {"id": "E220", "from": "N1", "to": "N15", "type": "RESCUES", "from_name": "카마도 네즈코", "to_name": "야하바", "episode": "S1E20"}, {"id": "E221", "from": "N1", "to": "N17", "type": "RESCUES", "from_name": "카마도 네즈코", "to_name": "루이", "episode": "S1E20"}, {"id": "E222", "from": "N4", "to": "N7", "type": "HEALS", "from_name": "사비토", "to_name": "하시비라 이노스케", "episode": "S1E20"}, {"id": "E224", "from": "N1", "to": "N2", "type": "PROTECTS", "from_name": "카마도 네즈코", "to_name": "토미오카 기유", "episode": "S1E21"}, {"id": "E226", "from": "N10", "to": "N2", "type": "ALLY_OF", "from_name": "우부야시키 카가야", "to_name": "토미오카 기유", "episode": "S1E21"}, {"id": "E227", "from": "N2", "to": "N16", "type": "TRAINS", "from_name": "토미오카 기유", "to_name": "쿄우가이", "episode": "S1E21"}, {"id": "E228", "from": "N4", "to": "N15", "type": "TRAINS", "from_name": "사비토", "to_name": "야하바", "episode": "S1E21"}, {"id": "E229", "from": "N2", "to": "N14", "type": "TRAINS_WITH", "from_name": "토미오카 기유", "to_name": "스사마루", "episode": "S1E21"}, {"id": "E230", "from": "N10", "to": "N8", "type": "ALLY_OF", "from_name": "우부야시키 카가야", "to_name": "츠유리 카나오", "episode": "S1E21"}, {"id": "E231", "from": "N14", "to": "N15", "type": "TRAINS", "from_name": "스사마루", "to_name": "야하바", "episode": "S1E21"}, {"id": "E232", "from": "N10", "to": "N8", "type": "ENEMY_OF", "from_name": "우부야시키 카가야", "to_name": "츠유리 카나오", "episode": "S1E21"}, {"id": "E233", "from": "N7", "to": "N12", "type": "TRAINS_WITH", "from_name": "하시비라 이노스케", "to_name": "시나즈가와 사네미", "episode": "S1E21"}, {"id": "E234", "from": "N10", "to": "N2", "type": "TRAINS_WITH", "from_name": "우부야시키 카가야", "to_name": "토미오카 기유", "episode": "S1E21"}, {"id": "E235", "from": "N16", "to": "N8", "type": "KNOWS", "from_name": "쿄우가이", "to_name": "츠유리 카나오", "episode": "S1E21"}, {"id": "E236", "from": "N16", "to": "N7", "type": "ALLY_OF", "from_name": "쿄우가이", "to_name": "하시비라 이노스케", "episode": "S1E21"}, {"id": "E237", "from": "N15", "to": "N7", "type": "TRAINS", "from_name": "야하바", "to_name": "하시비라 이노스케", "episode": "S1E21"}, {"id": "E238", "from": "N17", "to": "N9", "type": "TRAINS_WITH", "from_name": "루이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E21"}, {"id": "E239", "from": "N9", "to": "N18", "type": "ALLY_OF", "from_name": "렌고쿠 쿄쥬로", "to_name": "엔무", "episode": "S1E21"}, {"id": "E242", "from": "N13", "to": "N10", "type": "ALLY_OF", "from_name": "키부츠지 무잔", "to_name": "우부야시키 카가야", "episode": "S1E22"}, {"id": "E243", "from": "N13", "to": "N7", "type": "ALLY_OF", "from_name": "키부츠지 무잔", "to_name": "하시비라 이노스케", "episode": "S1E22"}, {"id": "E244", "from": "N10", "to": "N13", "type": "ENEMY_OF", "from_name": "우부야시키 카가야", "to_name": "키부츠지 무잔", "episode": "S1E22"}, {"id": "E245", "from": "N7", "to": "N13", "type": "ENEMY_OF", "from_name": "하시비라 이노스케", "to_name": "키부츠지 무잔", "episode": "S1E22"}, {"id": "E246", "from": "N9", "to": "N10", "type": "BATTLES", "from_name": "렌고쿠 쿄쥬로", "to_name": "우부야시키 카가야", "episode": "S1E22"}, {"id": "E247", "from": "N0", "to": "N13", "type": "ATTACKS", "from_name": "카마도 탄지로", "to_name": "키부츠지 무잔", "episode": "S1E22"}, {"id": "E248", "from": "N13", "to": "N7", "type": "HEALS", "from_name": "키부츠지 무잔", "to_name": "하시비라 이노스케", "episode": "S1E22"}, {"id": "E249", "from": "N0", "to": "N2", "type": "TEACHES", "from_name": "카마도 탄지로", "to_name": "토미오카 기유", "episode": "S1E22"}, {"id": "E250", "from": "N13", "to": "N7", "type": "SAVES", "from_name": "키부츠지 무잔", "to_name": "하시비라 이노스케", "episode": "S1E22"}, {"id": "E251", "from": "N13", "to": "N2", "type": "RESCUES", "from_name": "키부츠지 무잔", "to_name": "토미오카 기유", "episode": "S1E22"}, {"id": "E252", "from": "N7", "to": "N9", "type": "ALLY_OF", "from_name": "하시비라 이노스케", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E22"}, {"id": "E253", "from": "N9", "to": "N13", "type": "KNOWS", "from_name": "렌고쿠 쿄쥬로", "to_name": "키부츠지 무잔", "episode": "S1E22"}, {"id": "E254", "from": "N13", "to": "N7", "type": "KNOWS", "from_name": "키부츠지 무잔", "to_name": "하시비라 이노스케", "episode": "S1E22"}, {"id": "E255", "from": "N13", "to": "N0", "type": "KNOWS", "from_name": "키부츠지 무잔", "to_name": "카마도 탄지로", "episode": "S1E22"}, {"id": "E256", "from": "N13", "to": "N9", "type": "KNOWS", "from_name": "키부츠지 무잔", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E22"}, {"id": "E257", "from": "N13", "to": "N2", "type": "HEALS", "from_name": "키부츠지 무잔", "to_name": "토미오카 기유", "episode": "S1E22"}, {"id": "E258", "from": "N13", "to": "N2", "type": "TEACHES", "from_name": "키부츠지 무잔", "to_name": "토미오카 기유", "episode": "S1E22"}, {"id": "E259", "from": "N13", "to": "N9", "type": "RESCUES", "from_name": "키부츠지 무잔", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E22"}, {"id": "E260", "from": "N7", "to": "N9", "type": "KNOWS", "from_name": "하시비라 이노스케", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E22"}, {"id": "E261", "from": "N13", "to": "N0", "type": "RESCUES", "from_name": "키부츠지 무잔", "to_name": "카마도 탄지로", "episode": "S1E22"}, {"id": "E264", "from": "N9", "to": "N10", "type": "PROTECTS", "from_name": "렌고쿠 쿄쥬로", "to_name": "우부야시키 카가야", "episode": "S1E23"}, {"id": "E265", "from": "N16", "to": "N17", "type": "RESCUES", "from_name": "쿄우가이", "to_name": "루이", "episode": "S1E23"}, {"id": "E266", "from": "N16", "to": "N7", "type": "GUIDES", "from_name": "쿄우가이", "to_name": "하시비라 이노스케", "episode": "S1E23"}, {"id": "E267", "from": "N16", "to": "N7", "type": "MEETS", "from_name": "쿄우가이", "to_name": "하시비라 이노스케", "episode": "S1E23"}, {"id": "E268", "from": "N16", "to": "N9", "type": "ENCOUNTERS", "from_name": "쿄우가이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E23"}, {"id": "E269", "from": "N16", "to": "N9", "type": "DEFENDS", "from_name": "쿄우가이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E23"}, {"id": "E270", "from": "N16", "to": "N9", "type": "RESCUES", "from_name": "쿄우가이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E23"}, {"id": "E271", "from": "N16", "to": "N17", "type": "TRANSFORMS", "from_name": "쿄우가이", "to_name": "루이", "episode": "S1E23"}, {"id": "E272", "from": "N10", "to": "N18", "type": "RESCUES", "from_name": "우부야시키 카가야", "to_name": "엔무", "episode": "S1E23"}, {"id": "E273", "from": "N0", "to": "N6", "type": "TRAINS", "from_name": "카마도 탄지로", "to_name": "아가츠마 젠이츠", "episode": "S1E24"}, {"id": "E275", "from": "N0", "to": "N7", "type": "TRAINS", "from_name": "카마도 탄지로", "to_name": "하시비라 이노스케", "episode": "S1E24"}, {"id": "E277", "from": "N0", "to": "N7", "type": "GUIDES", "from_name": "카마도 탄지로", "to_name": "하시비라 이노스케", "episode": "S1E24"}, {"id": "E278", "from": "N9", "to": "N10", "type": "ENCOUNTERS", "from_name": "렌고쿠 쿄쥬로", "to_name": "우부야시키 카가야", "episode": "S1E24"}, {"id": "E279", "from": "N7", "to": "N8", "type": "ENCOUNTERS", "from_name": "하시비라 이노스케", "to_name": "츠유리 카나오", "episode": "S1E24"}, {"id": "E280", "from": "N4", "to": "N12", "type": "ENCOUNTERS", "from_name": "사비토", "to_name": "시나즈가와 사네미", "episode": "S1E24"}, {"id": "E281", "from": "N0", "to": "N7", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "하시비라 이노스케", "episode": "S1E24"}, {"id": "E282", "from": "N0", "to": "N6", "type": "RESCUES", "from_name": "카마도 탄지로", "to_name": "아가츠마 젠이츠", "episode": "S1E24"}, {"id": "E284", "from": "N11", "to": "N9", "type": "ALLY_OF", "from_name": "코쵸우 시노부", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E25"}, {"id": "E285", "from": "N18", "to": "N4", "type": "PROTECTS", "from_name": "엔무", "to_name": "사비토", "episode": "S1E25"}, {"id": "E286", "from": "N13", "to": "N8", "type": "PROTECTS", "from_name": "키부츠지 무잔", "to_name": "츠유리 카나오", "episode": "S1E25"}, {"id": "E287", "from": "N12", "to": "N9", "type": "ALLY_OF", "from_name": "시나즈가와 사네미", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E25"}, {"id": "E288", "from": "N17", "to": "N9", "type": "ALLY_OF", "from_name": "루이", "to_name": "렌고쿠 쿄쥬로", "episode": "S1E25"}, {"id": "E289", "from": "N17", "to": "N5", "type": "PROTECTS", "from_name": "루이", "to_name": "마코모", "episode": "S1E25"}, {"id": "E290", "from": "N12", "to": "N4", "type": "ALLY_OF", "from_name": "시나즈가와 사네미", "to_name": "사비토", "episode": "S1E25"}, {"id": "E292", "from": "N10", "to": "N18", "type": "PROTECTS", "from_name": "우부야시키 카가야", "to_name": "엔무", "episode": "S1E26"}, {"id": "E293", "from": "N18", "to": "N0", "type": "PROTECTS", "from_name": "엔무", "to_name": "카마도 탄지로", "episode": "S1E26"}, {"id": "E294", "from": "N10", "to": "N18", "type": "ALLY_OF", "from_name": "우부야시키 카가야", "to_name": "엔무", "episode": "S1E26"}, {"id": "E295", "from": "N0", "to": "N18", "type": "ALLY_OF", "from_name": "카마도 탄지로", "to_name": "엔무", "episode": "S1E26"}, {"id": "E296", "from": "N10", "to": "N15", "type": "ATTACKS", "from_name": "우부야시키 카가야", "to_name": "야하바", "episode": "S1E26"}, {"id": "E297", "from": "N18", "to": "N15", "type": "ATTACKS", "from_name": "엔무", "to_name": "야하바", "episode": "S1E26"}, {"id": "E298", "from": "N10", "to": "N15", "type": "TEACHES", "from_name": "우부야시키 카가야", "to_name": "야하바", "episode": "S1E26"}, {"id": "E299", "from": "N0", "to": "N18", "type": "GUIDES", "from_name": "카마도 탄지로", "to_name": "엔무", "episode": "S1E26"}, {"id": "E300", "from": "N18", "to": "N0", "type": "MEETS", "from_name": "엔무", "to_name": "카마도 탄지로", "episode": "S1E26"}, {"id": "E301", "from": "N18", "to": "N0", "type": "ENCOUNTERS", "from_name": "엔무", "to_name": "카마도 탄지로", "episode": "S1E26"}, {"id": "E302", "from": "N10", "to": "N15", "type": "TRANSFORMS", "from_name": "우부야시키 카가야", "to_name": "야하바", "episode": "S1E26"}, {"id": "E303", "from": "N18", "to": "N0", "type": "RESCUES", "from_name": "엔무", "to_name": "카마도 탄지로", "episode": "S1E26"}, {"id": "E304", "from": "N15", "to": "N0", "type": "DEFEATS", "from_name": "야하바", "to_name": "카마도 탄지로", "episode": "S1E26"}, {"id": "E305", "from": "N18", "to": "N0", "type": "SAVES", "from_name": "엔무", "to_name": "카마도 탄지로", "episode": "S1E26"}, {"id": "E306", "from": "N10", "to": "N18", "type": "SAVES", "from_name": "우부야시키 카가야", "to_name": "엔무", "episode": "S1E26"}, {"id": "E307", "from": "N10", "to": "N15", "type": "KNOWS", "from_name": "우부야시키 카가야", "to_name": "야하바", "episode": "S1E26"}, {"id": "E308", "from": "N18", "to": "N0", "type": "KNOWS", "from_name": "엔무", "to_name": "카마도 탄지로", "episode": "S1E26"}, {"id": "E309", "from": "N10", "to": "N18", "type": "KNOWS", "from_name": "우부야시키 카가야", "to_name": "엔무", "episode": "S1E26"}];
+
+    // 한글 자연어 → LPG 라벨/관계 타입 Rule-Based 매핑 사전
+    const LABEL_RULES = [
+      { label: '혈귀', keywords: ['혈귀', '귀신', '악귀', '십이귀월'] },
+      { label: '인간', keywords: ['인간', '귀살대', '검사', '주(柱)'] },
+    ];
+
+    const RELATION_RULES = [
+      { name: '보호/방어', types: ['PROTECTS', 'DEFENDS'], keywords: ['보호', '지키', '수호', '방어'] },
+      { name: '구조/협력', types: ['RESCUES', 'ALLY_OF'], keywords: ['구조', '구출', '구하', '협력', '동료', '동맹', '함께'] },
+      { name: '치료/회복', types: ['HEALS'], keywords: ['치료', '치유', '회복'] },
+      { name: '전투/적대', types: ['ATTACKS', 'ENEMY_OF', 'DEFEATS', 'BATTLES'], keywords: ['전투', '적대', '공격', '싸우', '싸운', '싸움', '물리치', '처치', '적'] },
+      { name: '훈련/사제', types: ['TRAINS', 'TRAINS_WITH', 'TEACHES', 'GUIDES'], keywords: ['훈련', '수련', '스승', '제자', '가르치', '지도', '사제'] },
+      { name: '조우/지인', types: ['KNOWS', 'ENCOUNTERS'], keywords: ['만나', '조우', '지인', '알고'] },
+    ];
+
+    // 인물 별칭(짧은 이름 포함) 자동 생성
+    const ENTITY_RULES = RAW_NODES.map(n => {
+      const parts = n.label.split(' ').filter(p => p.length >= 2);
+      const aliases = Array.from(new Set([n.label, ...parts]));
+      return { id: n.id, name: n.label, group: n.group, aliases };
+    });
+
+    const PRESET_QUERIES = {
+      1: '카마도 탄지로가 보호하거나 함께 협력한 인물들은?',
+      2: '모든 혈귀와 연결된 전투·적대 관계는?',
+      3: '훈련·수련·지도로 이어진 사제 관계도는?',
+    };
 
     function baseNodeStyle(n, active = true) {
       const isHuman = n.group === '인간';
@@ -371,7 +440,33 @@ LIMIT 50;</pre>
       [1, 2, 3].forEach(i => document.getElementById('preset-' + i).classList.remove('active'));
     }
 
-    function applyFilter(matchedNodeIds, matchedEdges, cypherText, modeLabel) {
+    function parseKoreanRules(query) {
+      const q = query.trim();
+      const qUpper = q.toUpperCase();
+
+      const matchedEntities = ENTITY_RULES.filter(er => er.aliases.some(al => q.includes(al)));
+      const matchedLabels = LABEL_RULES.filter(lr => lr.keywords.some(kw => q.includes(kw))).map(lr => lr.label);
+
+      const relTypeSet = new Set();
+      const relRuleNames = [];
+      RELATION_RULES.forEach(rr => {
+        const hitKo = rr.keywords.some(kw => q.includes(kw));
+        const hitEn = rr.types.some(t => qUpper.includes(t));
+        if (hitKo || hitEn) {
+          relRuleNames.push(rr.name);
+          rr.types.forEach(t => relTypeSet.add(t));
+        }
+      });
+
+      return {
+        entities: matchedEntities,
+        labels: matchedLabels,
+        relTypes: Array.from(relTypeSet),
+        relRuleNames,
+      };
+    }
+
+    function applyFilter(matchedNodeIds, matchedEdges, cypherText, modeLabel, ruleDesc) {
       const nodeSet = new Set(matchedNodeIds);
       const edgeSet = new Set(matchedEdges.map(e => e.id));
 
@@ -394,13 +489,14 @@ LIMIT 50;</pre>
       }));
 
       document.getElementById('cypher-code').textContent = cypherText;
+      document.getElementById('rule-trace').innerHTML = '<b>적용 규칙(Rule):</b> ' + ruleDesc;
       document.getElementById('stat-nodes').textContent = `노드 ${nodeSet.size} / ${RAW_NODES.length}`;
       document.getElementById('stat-edges').textContent = `간선 ${matchedEdges.length} / ${RAW_EDGES.length}`;
       document.getElementById('stat-mode').textContent = modeLabel;
 
       const listEl = document.getElementById('result-list');
       if (!matchedEdges.length) {
-        listEl.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:6px">일치하는 관계가 없습니다. 다른 키워드나 예제 버튼을 선택해 보세요.</div>';
+        listEl.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:6px">일치하는 규칙 결과가 없습니다. 인물명(예: 탄지로, 루이) 또는 관계(보호, 전투, 훈련)로 검색해 보세요.</div>';
       } else {
         listEl.innerHTML = matchedEdges.slice(0, 40).map(e =>
           `<div class="triple-item" onclick="focusPair('${e.from}','${e.to}')">
@@ -423,101 +519,93 @@ LIMIT 50;</pre>
       network.selectNodes([id1, id2]);
     }
 
+    function runRuleSearch(presetNum = null) {
+      if (presetNum === null) clearPresetActive();
+      const raw = (document.getElementById('kg-search').value || '').trim();
+      if (!raw) { resetGraph(); return; }
+
+      const parsed = parseKoreanRules(raw);
+      const seedIds = new Set();
+      parsed.entities.forEach(e => seedIds.add(e.id));
+      if (parsed.labels.length) {
+        RAW_NODES.filter(n => parsed.labels.includes(n.group)).forEach(n => seedIds.add(n.id));
+      }
+
+      const relSet = new Set(parsed.relTypes);
+      const hasSeed = seedIds.size > 0;
+      const hasRel = relSet.size > 0;
+
+      let matchedEdges = [];
+      let finalNodes = new Set();
+      let cypher = '';
+      const traceParts = [];
+
+      if (parsed.entities.length) traceParts.push('인물=[' + parsed.entities.map(e => e.name).join(', ') + ']');
+      if (parsed.labels.length) traceParts.push('라벨=[' + parsed.labels.join(', ') + ']');
+      if (parsed.relRuleNames.length) traceParts.push('관계=[' + parsed.relRuleNames.join('+') + ' → ' + parsed.relTypes.join('|') + ']');
+
+      if (hasSeed && hasRel) {
+        matchedEdges = RAW_EDGES.filter(e => (seedIds.has(e.from) || seedIds.has(e.to)) && relSet.has(e.type));
+        finalNodes = new Set(seedIds);
+        matchedEdges.forEach(e => { finalNodes.add(e.from); finalNodes.add(e.to); });
+        const relExpr = parsed.relTypes.join('|');
+        if (parsed.entities.length === 1 && !parsed.labels.length) {
+          const ent = parsed.entities[0];
+          cypher = `MATCH (a:${ent.group} {name: '${ent.name}'})-[r:${relExpr}]-(b)
+RETURN a.name AS source, type(r) AS rel, b.name AS target, labels(b) AS label
+LIMIT 25;`;
+        } else if (parsed.labels.length === 1 && !parsed.entities.length) {
+          cypher = `MATCH (n:${parsed.labels[0]})-[r:${relExpr}]-(m)
+RETURN n.name AS source, type(r) AS rel, m.name AS target
+LIMIT 30;`;
+        } else {
+          const names = Array.from(finalNodes).map(id => RAW_NODES.find(n => n.id === id)?.label).filter(Boolean).slice(0, 4);
+          cypher = `MATCH (a)-[r:${relExpr}]-(b)
+WHERE a.name IN ${JSON.stringify(names)}
+RETURN a.name AS source, type(r) AS rel, b.name AS target
+LIMIT 30;`;
+        }
+      } else if (hasSeed) {
+        matchedEdges = RAW_EDGES.filter(e => seedIds.has(e.from) || seedIds.has(e.to));
+        finalNodes = new Set(seedIds);
+        matchedEdges.forEach(e => { finalNodes.add(e.from); finalNodes.add(e.to); });
+        if (parsed.entities.length === 1 && !parsed.labels.length) {
+          const ent = parsed.entities[0];
+          cypher = `MATCH (a:${ent.group} {name: '${ent.name}'})-[r]-(b)
+RETURN a.name AS entity, type(r) AS rel, b.name AS neighbor
+LIMIT 30;`;
+        } else {
+          const lbl = parsed.labels[0] || '인간';
+          cypher = `MATCH (n:${lbl})-[r]-(m)
+RETURN n.name AS entity, type(r) AS rel, m.name AS connected
+LIMIT 30;`;
+        }
+      } else if (hasRel) {
+        matchedEdges = RAW_EDGES.filter(e => relSet.has(e.type));
+        matchedEdges.forEach(e => { finalNodes.add(e.from); finalNodes.add(e.to); });
+        const relExpr = parsed.relTypes.join('|');
+        cypher = `MATCH (a)-[r:${relExpr}]->(b)
+RETURN a.name AS source, type(r) AS rel, b.name AS target
+LIMIT 25;`;
+      } else {
+        // 규칙 미매칭 시 안전 안내
+        traceParts.push('매칭된 규칙 없음 (인물명·혈귀/인간·보호/전투/훈련 등 입력)');
+        cypher = `// 매칭된 Rule 없음: '${raw}'
+MATCH (a)-[r]-(b)
+WHERE a.name CONTAINS '${raw}'
+RETURN a.name, type(r), b.name
+LIMIT 20;`;
+      }
+
+      const modeText = presetNum ? `예제 ${presetNum} (Rule)` : 'Rule-Based 검색';
+      applyFilter(finalNodes, matchedEdges, cypher, modeText, traceParts.join(' + '));
+    }
+
     function runPreset(num) {
       clearPresetActive();
       document.getElementById('preset-' + num).classList.add('active');
-
-      if (num === 1) {
-        document.getElementById('kg-search').value = '카마도 탄지로 PROTECTS ALLY_OF RESCUES';
-        const target = RAW_NODES.find(n => n.label.includes('탄지로'));
-        const relTypes = new Set(['PROTECTS', 'ALLY_OF', 'RESCUES']);
-        const edges = RAW_EDGES.filter(e => (e.from === target.id || e.to === target.id) && relTypes.has(e.type));
-        const nids = new Set([target.id]);
-        edges.forEach(e => { nids.add(e.from); nids.add(e.to); });
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (a:인간 {name: '카마도 탄지로'})-[r:PROTECTS|ALLY_OF|RESCUES]-(b)
-RETURN a.name AS source, type(r) AS rel, b.name AS target, labels(b) AS label
-LIMIT 25;`,
-          '예제 1 · 탄지로 협력/보호'
-        );
-      } else if (num === 2) {
-        document.getElementById('kg-search').value = '혈귀 ATTACKS ENEMY_OF DEFEATS BATTLES';
-        const demonIds = new Set(RAW_NODES.filter(n => n.group === '혈귀').map(n => n.id));
-        const relTypes = new Set(['ATTACKS', 'ENEMY_OF', 'DEFEATS', 'BATTLES']);
-        const edges = RAW_EDGES.filter(e => (demonIds.has(e.from) || demonIds.has(e.to)) && relTypes.has(e.type));
-        const nids = new Set(demonIds);
-        edges.forEach(e => { nids.add(e.from); nids.add(e.to); });
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (d:혈귀)-[r:ATTACKS|ENEMY_OF|DEFEATS|BATTLES]-(n)
-RETURN d.name AS demon, type(r) AS rel, n.name AS target
-LIMIT 30;`,
-          '예제 2 · 혈귀 적대/전투'
-        );
-      } else if (num === 3) {
-        document.getElementById('kg-search').value = 'TRAINS TRAINS_WITH TEACHES';
-        const relTypes = new Set(['TRAINS', 'TRAINS_WITH', 'TEACHES']);
-        const edges = RAW_EDGES.filter(e => relTypes.has(e.type));
-        const nids = new Set();
-        edges.forEach(e => { nids.add(e.from); nids.add(e.to); });
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (a)-[r:TRAINS|TRAINS_WITH|TEACHES]->(b)
-RETURN a.name AS mentor_or_peer, type(r) AS rel, b.name AS trainee
-LIMIT 25;`,
-          '예제 3 · 사제/수련 네트워크'
-        );
-      }
-    }
-
-    function runFreeSearch() {
-      clearPresetActive();
-      const raw = (document.getElementById('kg-search').value || '').trim();
-      if (!raw) { resetGraph(); return; }
-      const q = raw.toLowerCase();
-
-      // 1) 라벨 검색 (혈귀 / 인간)
-      if (q === '혈귀' || q === '인간') {
-        const matchedNodes = RAW_NODES.filter(n => n.group === raw);
-        const nids = new Set(matchedNodes.map(n => n.id));
-        const edges = RAW_EDGES.filter(e => nids.has(e.from) || nids.has(e.to));
-        edges.forEach(e => { nids.add(e.from); nids.add(e.to); });
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (n:${raw})-[r]-(m)
-RETURN n.name AS entity, type(r) AS rel, m.name AS connected
-LIMIT 30;`,
-          `라벨 검색: ${raw}`
-        );
-        return;
-      }
-
-      // 2) 관계 타입 또는 인물명 부분 일치 검색
-      const matchedNodeIds = new Set(
-        RAW_NODES.filter(n => n.label.toLowerCase().includes(q) || n.group.toLowerCase().includes(q)).map(n => n.id)
-      );
-      const matchedEdges = RAW_EDGES.filter(e =>
-        e.type.toLowerCase().includes(q) || matchedNodeIds.has(e.from) || matchedNodeIds.has(e.to)
-      );
-      const finalNodes = new Set(matchedNodeIds);
-      matchedEdges.forEach(e => { finalNodes.add(e.from); finalNodes.add(e.to); });
-
-      const isRelOnly = matchedNodeIds.size === 0 && matchedEdges.length > 0;
-      const cypher = isRelOnly
-        ? `MATCH (a)-[r]->(b)
-WHERE toUpper(type(r)) CONTAINS '${raw.toUpperCase()}'
-RETURN a.name, type(r), b.name
-LIMIT 30;`
-        : `MATCH (a)-[r]-(b)
-WHERE a.name CONTAINS '${raw}' OR toUpper(type(r)) CONTAINS '${raw.toUpperCase()}'
-RETURN a.name, type(r), b.name
-LIMIT 30;`;
-      applyFilter(finalNodes, matchedEdges, cypher, `검색: "${raw}"`);
+      document.getElementById('kg-search').value = PRESET_QUERIES[num];
+      runRuleSearch(num);
     }
 
     function resetGraph() {
@@ -529,7 +617,8 @@ LIMIT 30;`;
         `MATCH (a)-[r]->(b)
 RETURN a.name AS source, type(r) AS rel, b.name AS target
 LIMIT 50;`,
-        '전체 보기'
+        '전체 보기',
+        '전체 그래프 표시 (한글 키워드 입력 시 인물/라벨/관계 규칙이 자동 매핑됩니다)'
       );
     }
 
@@ -538,23 +627,13 @@ LIMIT 50;`,
         clearPresetActive();
         const nid = params.nodes[0];
         const node = RAW_NODES.find(n => n.id === nid);
-        const edges = RAW_EDGES.filter(e => e.from === nid || e.to === nid);
-        const nids = new Set([nid]);
-        edges.forEach(e => { nids.add(e.from); nids.add(e.to); });
         document.getElementById('kg-search').value = node.label;
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (a:${node.group} {name: '${node.label}'})-[r]-(b)
-RETURN a.name AS selected, type(r) AS rel, b.name AS neighbor
-LIMIT 30;`,
-          `노드 선택: ${node.label}`
-        );
+        runRuleSearch();
       }
     });
 
     document.getElementById('kg-search').addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter') runFreeSearch();
+      if (ev.key === 'Enter') runRuleSearch();
     });
 
     function copyCypher(btn) {
@@ -565,7 +644,6 @@ LIMIT 30;`,
       setTimeout(() => { btn.textContent = prev; }, 1200);
     }
 
-    // 초기 전체 결과 렌더
     resetGraph();
   </script>
 </body>

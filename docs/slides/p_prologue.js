@@ -112,7 +112,7 @@
     title: "자연어 Vector 진화 과정: 단어가 '숫자'에서 '의미의 좌표'가 되기까지",
     notes: 'TF-IDF에서 Word2Vec, BERT, LLM 임베딩까지 4단계 진화와 함께 벡터가 관계의 연결고리를 알지 못한다는 본질적 한계를 짚습니다.',
     build(el, A) {
-      const T = title(el, 'PROLOGUE · SLIDE 01 · VECTOR EVOLUTION', "단어가 '숫자'에서 <span class='hb'>'의미의 좌표'</span>가 되기까지", { y: 46 });
+      const T = title(el, 'PROLOGUE · VECTOR EVOLUTION', "단어가 '숫자'에서 <span class='hb'>'의미의 좌표'</span>가 되기까지", { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
       const sub = h('div', 'b2 abs', el, '글자 일치를 넘어 문맥을 이해하는 <b>4단계 진화</b>');
       sub.style.cssText = 'left:100px;top:172px;color:var(--fg2)';
@@ -190,7 +190,7 @@
     title: 'RAG 세대별 진화: 내 문서를 줬는데 AI는 왜 헛소리를 할까?',
     notes: '1세대 Naive RAG에서 2세대 Advanced RAG, 3세대 GraphRAG로 진화하는 구조적 이유를 아키텍처 다이어그램으로 설명합니다.',
     build(el, A) {
-      const T = title(el, 'PROLOGUE · SLIDE 02 · RAG EVOLUTION', '내 문서를 줬는데 <span class="hr">AI는 왜 헛소리</span>를 할까?', { y: 46 });
+      const T = title(el, 'PROLOGUE · RAG EVOLUTION', '내 문서를 줬는데 <span class="hr">AI는 왜 헛소리</span>를 할까?', { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
       const sub = h('div', 'b2 abs', el, '단순 조각 찾기에서 지식 연결 추론으로 진화한 <b>3세대 아키텍처</b>');
       sub.style.cssText = 'left:100px;top:172px;color:var(--fg2)';
@@ -308,7 +308,7 @@
     title: 'LLM 에서 성능 향상: 모델 재학습 없이 AI 정확도를 극대화하는 3대 설계 축',
     notes: '모델 파인튜닝 없이 Ontology 추론 설계, RAG 최적화, 추론·평가 루프 3대 엔지니어링 축으로 AI 성능을 통제하는 원리를 제시합니다.',
     build(el, A) {
-      const T = title(el, 'PROLOGUE · SLIDE 03 · PERFORMANCE ARCHITECTURE', '모델 재학습 없이 <span class="hl">AI 정확도를 극대화</span>하는 3대 설계 축', { y: 46 });
+      const T = title(el, 'PROLOGUE · PERFORMANCE ARCHITECTURE', '모델 재학습 없이 <span class="hl">AI 정확도를 극대화</span>하는 3대 설계 축', { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
       const sub = h('div', 'b2 abs', el, '감에 의존하는 프롬프팅을 넘어 <b>구조와 데이터로 제어하는 엔지니어링 전략</b>');
       sub.style.cssText = 'left:100px;top:172px;color:var(--fg2)';
@@ -316,21 +316,21 @@
 
       const pillars = [
         [
-          'AXIS 01 · 논리 뼈대',
+          '논리 뼈대',
           '1. Ontology 추론 설계',
           '개체·관계 규칙(Schema)으로 추론 경로를 고정해 <b>환각을 원천 차단</b>',
           'Node · Relation · Constraint',
           '#DCE6FF', '#1E4FD0',
         ],
         [
-          'AXIS 02 · 정밀 근거',
+          '정밀 근거',
           '2. RAG 최적화',
           '문맥 보존 청킹과 <b>Vector + Graph 결합 검색</b>으로 고순도 근거만 실시간 공급',
           'Chunking · Hybrid · GraphRAG',
           '#E6E0FF', '#4D2FD0',
         ],
         [
-          'AXIS 03 · 품질 통제',
+          '품질 통제',
           '3. 추론 · 평가 루프',
           '단계별 사고(<b>CoT</b>) 유도와 정량 평가 지표(<b>Eval</b>)로 지속적인 품질 개선',
           'CoT · 4-Layer EDD · CI Gate',

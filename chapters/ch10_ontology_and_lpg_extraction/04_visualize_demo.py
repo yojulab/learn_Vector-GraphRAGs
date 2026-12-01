@@ -1,4 +1,4 @@
-"""Ch.10 시각화: Master-Slave 인터랙티브 LPG 지식그래프 (검색창 + 예제 문장 3개 + 실시간 Cypher 쿼리 연동)."""
+"""Ch.10 시각화: Master-Slave 인터랙티브 LPG 지식그래프 (DEMO Not DB · 한글 Rule-Based 검색 + 예제 3개 + Cypher)."""
 
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def main() -> Path:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ch.10 Master-Slave 인터랙티브 LPG 지식그래프 &amp; Cypher 탐색기</title>
+  <title>Ch.10 Master-Slave 인터랙티브 LPG 지식그래프 (DEMO · Rule-Based)</title>
   <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
   <style>
     * {{ box-sizing: border-box; }}
@@ -76,7 +76,7 @@ def main() -> Path:
     }}
     .layout {{
       display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
+      grid-template-columns: minmax(0, 1.55fr) minmax(350px, 0.95fr);
       width: 100%;
       height: 100%;
     }}
@@ -133,11 +133,34 @@ def main() -> Path:
     .slave {{
       height: 100%;
       overflow-y: auto;
-      padding: 16px;
+      padding: 14px 16px;
       background: #0b1120;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
+    }}
+    .demo-banner {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(245, 165, 36, 0.14);
+      border: 1px solid rgba(245, 165, 36, 0.48);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+    }}
+    .demo-pill {{
+      background: #f59e0b;
+      color: #0b1120;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }}
     .panel {{
       background: #131c31;
@@ -146,15 +169,15 @@ def main() -> Path:
       padding: 12px 14px;
     }}
     .panel-title {{
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: #7dd3fc;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }}
     .search-row {{
       display: flex;
@@ -171,6 +194,16 @@ def main() -> Path:
       font-size: 13px;
     }}
     .search-input:focus {{ outline: 2px solid #38bdf8; border-color: #38bdf8; }}
+    .rule-trace {{
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 11.5px;
+      color: #bae6fd;
+      line-height: 1.45;
+    }}
     .preset-list {{
       display: flex;
       flex-direction: column;
@@ -223,7 +256,7 @@ def main() -> Path:
       font-weight: 700;
     }}
     .result-list {{
-      max-height: 230px;
+      max-height: 205px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -252,7 +285,7 @@ def main() -> Path:
       color: #fbbf24;
     }}
     @media (max-width: 820px) {{
-      .layout {{ grid-template-columns: 1fr; grid-template-rows: 52% 48%; }}
+      .layout {{ grid-template-columns: 1fr; grid-template-rows: 50% 50%; }}
       .master {{ border-right: none; border-bottom: 1px solid #26344f; }}
     }}
   </style>
@@ -277,41 +310,49 @@ def main() -> Path:
       <div id="kg-canvas"></div>
     </section>
 
-    <!-- SLAVE: Search + 3 Example Queries + Live Cypher + Matched Triples -->
-    <aside class="slave" aria-label="Slave 질의 및 Cypher 탐색 패널">
+    <!-- SLAVE: DEMO Banner + Korean Rule-Based Search + 3 Presets + Live Cypher -->
+    <aside class="slave" aria-label="Slave 데모 질의 및 Cypher 탐색 패널">
+      <div class="demo-banner" role="status">
+        <span>⚠ DEMO (Not DB) · 브라우저 내 JSON + Rule-Based 시뮬레이션</span>
+        <span class="demo-pill">DEMO · NOT DB</span>
+      </div>
+
       <div class="panel">
         <div class="panel-title">
-          <span>🔍 Slave 검색 &amp; 질의 입력</span>
-          <span style="color:#94a3b8;font-weight:600;font-size:11px">인물 · 혈귀 · 관계명</span>
+          <span>🔍 한글 Rule-Based 검색</span>
+          <span style="color:#94a3b8;font-weight:600;font-size:11px">인물 · 종족 · 관계 키워드</span>
         </div>
         <div class="search-row">
-          <input id="kg-search" class="search-input" type="text" placeholder="예: 탄지로, 루이, 혈귀, PROTECTS, TRAINS..." />
-          <button class="ctrl-btn primary" type="button" onclick="runFreeSearch()">실행</button>
+          <input id="kg-search" class="search-input" type="text" placeholder="예: 탄지로 보호, 혈귀 전투, 우로코다키 훈련..." />
+          <button class="ctrl-btn primary" type="button" onclick="runRuleSearch()">실행</button>
           <button class="ctrl-btn" type="button" onclick="resetGraph()">초기화</button>
+        </div>
+        <div id="rule-trace" class="rule-trace">
+          <b>적용 규칙(Rule):</b> 전체 그래프 표시 (한글 키워드 입력 시 인물/라벨/관계 규칙이 자동 매핑됩니다)
         </div>
       </div>
 
       <div class="panel">
-        <div class="panel-title"><span>✨ 예제 문장 (클릭 시 그래프 + Cypher 동시 반영)</span></div>
+        <div class="panel-title"><span>✨ 예제 문장 (클릭 시 한글 검색어 반영 · 그래프 + Cypher 연동)</span></div>
         <div class="preset-list">
           <button class="preset-btn" id="preset-1" type="button" onclick="runPreset(1)">
-            <b>예제 1 · 인물 중심 협력/보호 탐색</b>
-            “카마도 탄지로가 보호(PROTECTS)하거나 구조·협력한 인물들은?”
+            <b>예제 1 · 인물 + 보호/협력 규칙</b>
+            “카마도 탄지로가 보호하거나 함께 협력한 인물들은?”
           </button>
           <button class="preset-btn" id="preset-2" type="button" onclick="runPreset(2)">
-            <b>예제 2 · 라벨 필터 + 적대 관계 탐색</b>
-            “모든 혈귀(6명)와 연결된 전투·적대(ATTACKS / ENEMY_OF / DEFEATS) 관계는?”
+            <b>예제 2 · 라벨(혈귀) + 전투/적대 규칙</b>
+            “모든 혈귀와 연결된 전투·적대 관계는?”
           </button>
           <button class="preset-btn" id="preset-3" type="button" onclick="runPreset(3)">
-            <b>예제 3 · 관계 타입 중심 수련 네트워크</b>
-            “훈련(TRAINS / TRAINS_WITH / TEACHES)으로 이어진 사제·수련 관계도는?”
+            <b>예제 3 · 관계(훈련·수련) 중심 규칙</b>
+            “훈련·수련·지도로 이어진 사제 관계도는?”
           </button>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-title">
-          <span>⚡ 실행된 Cypher Query</span>
+          <span>⚡ 생성된 Cypher Query (Rule-Based 변환)</span>
           <button class="ctrl-btn" type="button" onclick="copyCypher(this)">복사</button>
         </div>
         <pre id="cypher-code" class="cypher-box">MATCH (a)-[r]-&gt;(b)
@@ -334,6 +375,34 @@ LIMIT 50;</pre>
   <script>
     const RAW_NODES = {nodes_json};
     const RAW_EDGES = {edges_json};
+
+    // 한글 자연어 → LPG 라벨/관계 타입 Rule-Based 매핑 사전
+    const LABEL_RULES = [
+      {{ label: '혈귀', keywords: ['혈귀', '귀신', '악귀', '십이귀월'] }},
+      {{ label: '인간', keywords: ['인간', '귀살대', '검사', '주(柱)'] }},
+    ];
+
+    const RELATION_RULES = [
+      {{ name: '보호/방어', types: ['PROTECTS', 'DEFENDS'], keywords: ['보호', '지키', '수호', '방어'] }},
+      {{ name: '구조/협력', types: ['RESCUES', 'ALLY_OF'], keywords: ['구조', '구출', '구하', '협력', '동료', '동맹', '함께'] }},
+      {{ name: '치료/회복', types: ['HEALS'], keywords: ['치료', '치유', '회복'] }},
+      {{ name: '전투/적대', types: ['ATTACKS', 'ENEMY_OF', 'DEFEATS', 'BATTLES'], keywords: ['전투', '적대', '공격', '싸우', '싸운', '싸움', '물리치', '처치', '적'] }},
+      {{ name: '훈련/사제', types: ['TRAINS', 'TRAINS_WITH', 'TEACHES', 'GUIDES'], keywords: ['훈련', '수련', '스승', '제자', '가르치', '지도', '사제'] }},
+      {{ name: '조우/지인', types: ['KNOWS', 'ENCOUNTERS'], keywords: ['만나', '조우', '지인', '알고'] }},
+    ];
+
+    // 인물 별칭(짧은 이름 포함) 자동 생성
+    const ENTITY_RULES = RAW_NODES.map(n => {{
+      const parts = n.label.split(' ').filter(p => p.length >= 2);
+      const aliases = Array.from(new Set([n.label, ...parts]));
+      return {{ id: n.id, name: n.label, group: n.group, aliases }};
+    }});
+
+    const PRESET_QUERIES = {{
+      1: '카마도 탄지로가 보호하거나 함께 협력한 인물들은?',
+      2: '모든 혈귀와 연결된 전투·적대 관계는?',
+      3: '훈련·수련·지도로 이어진 사제 관계도는?',
+    }};
 
     function baseNodeStyle(n, active = true) {{
       const isHuman = n.group === '인간';
@@ -428,7 +497,33 @@ LIMIT 50;</pre>
       [1, 2, 3].forEach(i => document.getElementById('preset-' + i).classList.remove('active'));
     }}
 
-    function applyFilter(matchedNodeIds, matchedEdges, cypherText, modeLabel) {{
+    function parseKoreanRules(query) {{
+      const q = query.trim();
+      const qUpper = q.toUpperCase();
+
+      const matchedEntities = ENTITY_RULES.filter(er => er.aliases.some(al => q.includes(al)));
+      const matchedLabels = LABEL_RULES.filter(lr => lr.keywords.some(kw => q.includes(kw))).map(lr => lr.label);
+
+      const relTypeSet = new Set();
+      const relRuleNames = [];
+      RELATION_RULES.forEach(rr => {{
+        const hitKo = rr.keywords.some(kw => q.includes(kw));
+        const hitEn = rr.types.some(t => qUpper.includes(t));
+        if (hitKo || hitEn) {{
+          relRuleNames.push(rr.name);
+          rr.types.forEach(t => relTypeSet.add(t));
+        }}
+      }});
+
+      return {{
+        entities: matchedEntities,
+        labels: matchedLabels,
+        relTypes: Array.from(relTypeSet),
+        relRuleNames,
+      }};
+    }}
+
+    function applyFilter(matchedNodeIds, matchedEdges, cypherText, modeLabel, ruleDesc) {{
       const nodeSet = new Set(matchedNodeIds);
       const edgeSet = new Set(matchedEdges.map(e => e.id));
 
@@ -451,13 +546,14 @@ LIMIT 50;</pre>
       }}));
 
       document.getElementById('cypher-code').textContent = cypherText;
+      document.getElementById('rule-trace').innerHTML = '<b>적용 규칙(Rule):</b> ' + ruleDesc;
       document.getElementById('stat-nodes').textContent = `노드 ${{nodeSet.size}} / ${{RAW_NODES.length}}`;
       document.getElementById('stat-edges').textContent = `간선 ${{matchedEdges.length}} / ${{RAW_EDGES.length}}`;
       document.getElementById('stat-mode').textContent = modeLabel;
 
       const listEl = document.getElementById('result-list');
       if (!matchedEdges.length) {{
-        listEl.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:6px">일치하는 관계가 없습니다. 다른 키워드나 예제 버튼을 선택해 보세요.</div>';
+        listEl.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:6px">일치하는 규칙 결과가 없습니다. 인물명(예: 탄지로, 루이) 또는 관계(보호, 전투, 훈련)로 검색해 보세요.</div>';
       }} else {{
         listEl.innerHTML = matchedEdges.slice(0, 40).map(e =>
           `<div class="triple-item" onclick="focusPair('${{e.from}}','${{e.to}}')">
@@ -480,87 +576,76 @@ LIMIT 50;</pre>
       network.selectNodes([id1, id2]);
     }}
 
+    function runRuleSearch(presetNum = null) {{
+      if (presetNum === null) clearPresetActive();
+      const raw = (document.getElementById('kg-search').value || '').trim();
+      if (!raw) {{ resetGraph(); return; }}
+
+      const parsed = parseKoreanRules(raw);
+      const seedIds = new Set();
+      parsed.entities.forEach(e => seedIds.add(e.id));
+      if (parsed.labels.length) {{
+        RAW_NODES.filter(n => parsed.labels.includes(n.group)).forEach(n => seedIds.add(n.id));
+      }}
+
+      const relSet = new Set(parsed.relTypes);
+      const hasSeed = seedIds.size > 0;
+      const hasRel = relSet.size > 0;
+
+      let matchedEdges = [];
+      let finalNodes = new Set();
+      let cypher = '';
+      const traceParts = [];
+
+      if (parsed.entities.length) traceParts.push('인물=[' + parsed.entities.map(e => e.name).join(', ') + ']');
+      if (parsed.labels.length) traceParts.push('라벨=[' + parsed.labels.join(', ') + ']');
+      if (parsed.relRuleNames.length) traceParts.push('관계=[' + parsed.relRuleNames.join('+') + ' → ' + parsed.relTypes.join('|') + ']');
+
+      if (hasSeed && hasRel) {{
+        matchedEdges = RAW_EDGES.filter(e => (seedIds.has(e.from) || seedIds.has(e.to)) && relSet.has(e.type));
+        finalNodes = new Set(seedIds);
+        matchedEdges.forEach(e => {{ finalNodes.add(e.from); finalNodes.add(e.to); }});
+        const relExpr = parsed.relTypes.join('|');
+        if (parsed.entities.length === 1 && !parsed.labels.length) {{
+          const ent = parsed.entities[0];
+          cypher = `MATCH (a:${{ent.group}} {{name: '${{ent.name}}'}})-[r:${{relExpr}}]-(b)\nRETURN a.name AS source, type(r) AS rel, b.name AS target, labels(b) AS label\nLIMIT 25;`;
+        }} else if (parsed.labels.length === 1 && !parsed.entities.length) {{
+          cypher = `MATCH (n:${{parsed.labels[0]}})-[r:${{relExpr}}]-(m)\nRETURN n.name AS source, type(r) AS rel, m.name AS target\nLIMIT 30;`;
+        }} else {{
+          const names = Array.from(finalNodes).map(id => RAW_NODES.find(n => n.id === id)?.label).filter(Boolean).slice(0, 4);
+          cypher = `MATCH (a)-[r:${{relExpr}}]-(b)\nWHERE a.name IN ${{JSON.stringify(names)}}\nRETURN a.name AS source, type(r) AS rel, b.name AS target\nLIMIT 30;`;
+        }}
+      }} else if (hasSeed) {{
+        matchedEdges = RAW_EDGES.filter(e => seedIds.has(e.from) || seedIds.has(e.to));
+        finalNodes = new Set(seedIds);
+        matchedEdges.forEach(e => {{ finalNodes.add(e.from); finalNodes.add(e.to); }});
+        if (parsed.entities.length === 1 && !parsed.labels.length) {{
+          const ent = parsed.entities[0];
+          cypher = `MATCH (a:${{ent.group}} {{name: '${{ent.name}}'}})-[r]-(b)\nRETURN a.name AS entity, type(r) AS rel, b.name AS neighbor\nLIMIT 30;`;
+        }} else {{
+          const lbl = parsed.labels[0] || '인간';
+          cypher = `MATCH (n:${{lbl}})-[r]-(m)\nRETURN n.name AS entity, type(r) AS rel, m.name AS connected\nLIMIT 30;`;
+        }}
+      }} else if (hasRel) {{
+        matchedEdges = RAW_EDGES.filter(e => relSet.has(e.type));
+        matchedEdges.forEach(e => {{ finalNodes.add(e.from); finalNodes.add(e.to); }});
+        const relExpr = parsed.relTypes.join('|');
+        cypher = `MATCH (a)-[r:${{relExpr}}]->(b)\nRETURN a.name AS source, type(r) AS rel, b.name AS target\nLIMIT 25;`;
+      }} else {{
+        // 규칙 미매칭 시 안전 안내
+        traceParts.push('매칭된 규칙 없음 (인물명·혈귀/인간·보호/전투/훈련 등 입력)');
+        cypher = `// 매칭된 Rule 없음: '${{raw}}'\nMATCH (a)-[r]-(b)\nWHERE a.name CONTAINS '${{raw}}'\nRETURN a.name, type(r), b.name\nLIMIT 20;`;
+      }}
+
+      const modeText = presetNum ? `예제 ${{presetNum}} (Rule)` : 'Rule-Based 검색';
+      applyFilter(finalNodes, matchedEdges, cypher, modeText, traceParts.join(' + '));
+    }}
+
     function runPreset(num) {{
       clearPresetActive();
       document.getElementById('preset-' + num).classList.add('active');
-
-      if (num === 1) {{
-        document.getElementById('kg-search').value = '카마도 탄지로 PROTECTS ALLY_OF RESCUES';
-        const target = RAW_NODES.find(n => n.label.includes('탄지로'));
-        const relTypes = new Set(['PROTECTS', 'ALLY_OF', 'RESCUES']);
-        const edges = RAW_EDGES.filter(e => (e.from === target.id || e.to === target.id) && relTypes.has(e.type));
-        const nids = new Set([target.id]);
-        edges.forEach(e => {{ nids.add(e.from); nids.add(e.to); }});
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (a:인간 {{name: '카마도 탄지로'}})-[r:PROTECTS|ALLY_OF|RESCUES]-(b)\nRETURN a.name AS source, type(r) AS rel, b.name AS target, labels(b) AS label\nLIMIT 25;`,
-          '예제 1 · 탄지로 협력/보호'
-        );
-      }} else if (num === 2) {{
-        document.getElementById('kg-search').value = '혈귀 ATTACKS ENEMY_OF DEFEATS BATTLES';
-        const demonIds = new Set(RAW_NODES.filter(n => n.group === '혈귀').map(n => n.id));
-        const relTypes = new Set(['ATTACKS', 'ENEMY_OF', 'DEFEATS', 'BATTLES']);
-        const edges = RAW_EDGES.filter(e => (demonIds.has(e.from) || demonIds.has(e.to)) && relTypes.has(e.type));
-        const nids = new Set(demonIds);
-        edges.forEach(e => {{ nids.add(e.from); nids.add(e.to); }});
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (d:혈귀)-[r:ATTACKS|ENEMY_OF|DEFEATS|BATTLES]-(n)\nRETURN d.name AS demon, type(r) AS rel, n.name AS target\nLIMIT 30;`,
-          '예제 2 · 혈귀 적대/전투'
-        );
-      }} else if (num === 3) {{
-        document.getElementById('kg-search').value = 'TRAINS TRAINS_WITH TEACHES';
-        const relTypes = new Set(['TRAINS', 'TRAINS_WITH', 'TEACHES']);
-        const edges = RAW_EDGES.filter(e => relTypes.has(e.type));
-        const nids = new Set();
-        edges.forEach(e => {{ nids.add(e.from); nids.add(e.to); }});
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (a)-[r:TRAINS|TRAINS_WITH|TEACHES]->(b)\nRETURN a.name AS mentor_or_peer, type(r) AS rel, b.name AS trainee\nLIMIT 25;`,
-          '예제 3 · 사제/수련 네트워크'
-        );
-      }}
-    }}
-
-    function runFreeSearch() {{
-      clearPresetActive();
-      const raw = (document.getElementById('kg-search').value || '').trim();
-      if (!raw) {{ resetGraph(); return; }}
-      const q = raw.toLowerCase();
-
-      // 1) 라벨 검색 (혈귀 / 인간)
-      if (q === '혈귀' || q === '인간') {{
-        const matchedNodes = RAW_NODES.filter(n => n.group === raw);
-        const nids = new Set(matchedNodes.map(n => n.id));
-        const edges = RAW_EDGES.filter(e => nids.has(e.from) || nids.has(e.to));
-        edges.forEach(e => {{ nids.add(e.from); nids.add(e.to); }});
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (n:${{raw}})-[r]-(m)\nRETURN n.name AS entity, type(r) AS rel, m.name AS connected\nLIMIT 30;`,
-          `라벨 검색: ${{raw}}`
-        );
-        return;
-      }}
-
-      // 2) 관계 타입 또는 인물명 부분 일치 검색
-      const matchedNodeIds = new Set(
-        RAW_NODES.filter(n => n.label.toLowerCase().includes(q) || n.group.toLowerCase().includes(q)).map(n => n.id)
-      );
-      const matchedEdges = RAW_EDGES.filter(e =>
-        e.type.toLowerCase().includes(q) || matchedNodeIds.has(e.from) || matchedNodeIds.has(e.to)
-      );
-      const finalNodes = new Set(matchedNodeIds);
-      matchedEdges.forEach(e => {{ finalNodes.add(e.from); finalNodes.add(e.to); }});
-
-      const isRelOnly = matchedNodeIds.size === 0 && matchedEdges.length > 0;
-      const cypher = isRelOnly
-        ? `MATCH (a)-[r]->(b)\nWHERE toUpper(type(r)) CONTAINS '${{raw.toUpperCase()}}'\nRETURN a.name, type(r), b.name\nLIMIT 30;`
-        : `MATCH (a)-[r]-(b)\nWHERE a.name CONTAINS '${{raw}}' OR toUpper(type(r)) CONTAINS '${{raw.toUpperCase()}}'\nRETURN a.name, type(r), b.name\nLIMIT 30;`;
-      applyFilter(finalNodes, matchedEdges, cypher, `검색: "${{raw}}"`);
+      document.getElementById('kg-search').value = PRESET_QUERIES[num];
+      runRuleSearch(num);
     }}
 
     function resetGraph() {{
@@ -570,7 +655,8 @@ LIMIT 50;</pre>
         RAW_NODES.map(n => n.id),
         RAW_EDGES,
         `MATCH (a)-[r]->(b)\nRETURN a.name AS source, type(r) AS rel, b.name AS target\nLIMIT 50;`,
-        '전체 보기'
+        '전체 보기',
+        '전체 그래프 표시 (한글 키워드 입력 시 인물/라벨/관계 규칙이 자동 매핑됩니다)'
       );
     }}
 
@@ -579,21 +665,13 @@ LIMIT 50;</pre>
         clearPresetActive();
         const nid = params.nodes[0];
         const node = RAW_NODES.find(n => n.id === nid);
-        const edges = RAW_EDGES.filter(e => e.from === nid || e.to === nid);
-        const nids = new Set([nid]);
-        edges.forEach(e => {{ nids.add(e.from); nids.add(e.to); }});
         document.getElementById('kg-search').value = node.label;
-        applyFilter(
-          nids,
-          edges,
-          `MATCH (a:${{node.group}} {{name: '${{node.label}}'}})-[r]-(b)\nRETURN a.name AS selected, type(r) AS rel, b.name AS neighbor\nLIMIT 30;`,
-          `노드 선택: ${{node.label}}`
-        );
+        runRuleSearch();
       }}
     }});
 
     document.getElementById('kg-search').addEventListener('keydown', (ev) => {{
-      if (ev.key === 'Enter') runFreeSearch();
+      if (ev.key === 'Enter') runRuleSearch();
     }});
 
     function copyCypher(btn) {{
@@ -604,7 +682,6 @@ LIMIT 50;</pre>
       setTimeout(() => {{ btn.textContent = prev; }}, 1200);
     }}
 
-    // 초기 전체 결과 렌더
     resetGraph();
   </script>
 </body>
@@ -613,13 +690,13 @@ LIMIT 50;</pre>
     out_path.write_text(html_doc, encoding="utf-8")
 
     visualizer.render_cli_table(
-        "Ch.10 LPG Knowledge Graph Summary (Master-Slave)",
+        "Ch.10 LPG Knowledge Graph Summary (Master-Slave DEMO · Rule-Based)",
         ["Metric", "Value"],
         [
             ["Nodes", len(nodes)],
             ["Total Relationships", len(rels)],
             ["Unique Edge Triples", len(unique_edges)],
-            ["Interactive UI", "Master-Slave (Search + 3 Presets + Live Cypher)"],
+            ["Interactive UI", "Master-Slave DEMO (Not DB) + Korean Rule-Based Search + 3 Presets"],
         ],
     )
     visualizer.render_cli_panel("HTML Saved", str(out_path))
