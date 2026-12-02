@@ -70,22 +70,24 @@
     },
   });
 
-  // p.2: LLM = Vector (A 키 공개)
+  // p.2: Natural Language = Vector(Code) (A 키 공개)
   DECK.slide({
     id: 'prologue-vector',
     part: 'prologue',
     chap: 'LLM의 본질',
     theme: 'night',
     dots: true,
-    title: 'LLM = Vector (단축키 A로 공개)',
-    notes: "키보드 'A' 키 또는 클릭으로 'Vector'를 공개합니다. 모든 텍스트가 고차원 벡터 공간에서 연산된다는 핵심 명제에서 출발합니다.",
+    title: 'Natural Language = Vector(Code) (단축키 A로 공개)',
+    notes: "키보드 'A' 키 또는 클릭으로 'Vector(Code)'를 공개합니다. 컴퓨터 관점에서 자연어가 벡터(코드)로 계산된다는 핵심 명제에서 출발합니다.",
     build(el, A) {
       const box = h('div', 'abs', el);
-      box.style.cssText = 'left:120px;top:240px;width:1680px;text-align:center';
+      box.style.cssText = 'left:80px;top:220px;width:1760px;text-align:center';
       chip(box, 'PRESS [A] TO REVEAL', { bg: 'rgba(75,227,166,.16)', fg: '#4BE3A6' });
 
       const eq = h('div', 'prob-eq', box,
-        '<span>LLM</span><span class="prob-op">=</span><button type="button" class="prob-reveal" data-revealed="false" aria-pressed="false" title="A 키 또는 클릭으로 공개"><span class="prob-word">Vector</span><span class="prob-mask">? (Press A)</span></button>');
+        '<span>Natural Language</span>' +
+        '<span class="prob-op-wrap"><span class="prob-op-top">컴퓨터 관점</span><span class="prob-op">=</span></span>' +
+        '<button type="button" class="prob-reveal" data-revealed="false" aria-pressed="false" title="A 키 또는 클릭으로 공개"><span class="prob-word">Vector(Code)</span><span class="prob-mask">? (Press A)</span></button>');
       const btn = eq.querySelector('.prob-reveal');
       btn.addEventListener('click', () => {
         const next = btn.getAttribute('data-revealed') !== 'true';
@@ -93,7 +95,7 @@
         btn.setAttribute('aria-pressed', String(next));
       });
 
-      h('div', 'b1', box, '언어를 <b>고차원 벡터 좌표</b>로 계산하는 LLM의 원리를 이해하고, 그 한계를 <b>Ontology(지식그래프)와 4계층 EDD 검증</b>으로 통제합니다.').style.cssText = 'margin-top:44px;color:#AEB8D3';
+      h('div', 'b1', box, '언어를 <b>고차원 벡터 좌표</b>로 계산하는 LLM의 원리를 이해하고,<br>그 한계를 <b>Ontology(지식그래프)와 4계층 EDD 검증</b>으로 통제합니다.').style.cssText = 'margin-top:48px;color:#AEB8D3;line-height:1.6';
       A(box, 'up', 0.08, { dur: 0.45 });
 
       abbr(el, [
